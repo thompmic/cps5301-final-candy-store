@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Our candies</h1>
+<div class="grid">
+  {% for candy in candies %}
+    <article class="card">
+      <h2><a href="{% url 'store:candy_detail' candy.pk %}">{{ candy.name }}</a></h2>
+      <p class="price">${{ candy.price }}</p>
+      {% if candy.in_stock %}
+        <p class="stock">{{ candy.stock }} in stock</p>
+      {% else %}
+        <p class="stock out">Out of stock</p>
+      {% endif %}
+    </article>
+  {% empty %}
+    <p>No candies in the catalog yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

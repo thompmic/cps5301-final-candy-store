@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}{{ candy.name }} | Keanu's Candy Store{% endblock %}
+
+{% block content %}
+<article class="detail">
+  <h1>{{ candy.name }}</h1>
+  <p>{{ candy.description }}</p>
+  <p class="price">${{ candy.price }}</p>
+  {% if candy.in_stock %}
+    <p class="stock">{{ candy.stock }} in stock</p>
+  {% else %}
+    <p class="stock out">Out of stock</p>
+  {% endif %}
+  {% if candy.bundle_eligible %}
+    <p class="deal">Bundle deal: every third one is free.</p>
+  {% endif %}
+  <p><a href="{% url 'store:home' %}">Back to all candies</a></p>
+</article>
+{% endblock %}

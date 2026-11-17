@@ -1,0 +1,27 @@
+# Caches and build output
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.cache/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Editor and system files
+.vscode/
+.idea/
+.DS_Store
+
+# Secrets and local settings
+.env
+*.local
+
+# Local database and generated files
+db.sqlite3
+media/
+staticfiles/

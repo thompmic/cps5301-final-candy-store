@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Inventory</h1>
+<table class="inventory">
+  <thead>
+    <tr>
+      <th>Candy</th>
+      <th>Price</th>
+      <th>Stock</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for candy in candies %}
+    <tr>
+      <td><a href="{% url 'store:candy_detail' candy.pk %}">{{ candy.name }}</a></td>
+      <td>${{ candy.price }}</td>
+      <td>{{ candy.stock }}</td>
+      <td>
+        {% if candy.in_stock %}
+          <span class="stock">In stock</span>
+        {% else %}
+          <span class="stock out">Out of stock</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% empty %}
+    <tr>
+      <td colspan="4">No candies in the catalog yet.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

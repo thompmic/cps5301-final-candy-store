@@ -29,3 +29,36 @@ class LinePrice(Price):
 
     def amount(self) -> Decimal:
         return self.unit_price * self.quantity
+
+
+class PriceRule(Price):
+    """Decorator base: wraps another Price and changes its amount."""
+
+    # I made every rule hold the Price it wraps, so rules can stack:
+    # a coupon could wrap a bundle deal that wraps the plain line price.
+    def __init__(self, wrapped: Price):
+        self.wrapped = wrapped
+
+    # I pass these through so a rule can read the line's unit price and
+    # quantity no matter how many other rules sit underneath it.
+    @property
+    def unit_price(self) -> Decimal:
+        return self.wrapped.unit_price
+
+    @property
+    def quantity(self) -> int:
+        return self.wrapped.quantity
+
+    # I made the base rule change nothing; each concrete rule overrides this.
+    def amount(self) -> Decimal:
+        return self.wrapped.amount()
+
+
+class BundleDeal(PriceRule):
+    """Concrete decorator: every third unit of the candy is free."""
+
+    # I take one unit price off for every full group of 3, so 3 units
+    # cost the price of 2, and 6 units cost the price of 4.
+    def amount(self) -> Decimal:
+        free_units = self.quantity // 3
+        return self.wrapped.amount() - self.unit_price * free_units

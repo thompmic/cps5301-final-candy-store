@@ -62,3 +62,13 @@ class BundleDeal(PriceRule):
     def amount(self) -> Decimal:
         free_units = self.quantity // 3
         return self.wrapped.amount() - self.unit_price * free_units
+
+
+def line_total(candy, quantity: int) -> Decimal:
+    """What one cart line costs, after every rule that applies to it."""
+    # I start from the plain price and only wrap it in the bundle deal when
+    # the candy is bundle-eligible. A new rule later is one more wrap here.
+    price: Price = LinePrice(candy.price, quantity)
+    if candy.bundle_eligible:
+        price = BundleDeal(price)
+    return price.amount()

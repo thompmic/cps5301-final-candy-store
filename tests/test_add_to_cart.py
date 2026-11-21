@@ -85,3 +85,25 @@ def test_adding_needs_a_post(logged_in, brittle):
     response = logged_in.get(reverse("cart:add", args=[brittle.pk]))
 
     assert response.status_code == 405
+
+
+def test_the_candy_page_has_an_add_to_cart_form(client, brittle):
+    response = client.get(reverse("store:candy_detail", args=[brittle.pk]))
+
+    assert "Add to cart" in response.text
+    assert reverse("cart:add", args=[brittle.pk]) in response.text
+
+
+def test_a_sold_out_candy_has_no_add_button(client):
+    licorice = Candy.objects.get(name="Licorice Twists")
+
+    response = client.get(reverse("store:candy_detail", args=[licorice.pk]))
+
+    assert "Add to cart" not in response.text
+
+
+def test_adding_from_the_page_shows_a_confirmation(logged_in, brittle):
+    response = add(logged_in, brittle, 2)
+    page = logged_in.get(response.url)
+
+    assert "Added 2 x Peanut Brittle to your cart." in page.text

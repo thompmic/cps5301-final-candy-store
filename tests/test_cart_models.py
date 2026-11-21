@@ -1,6 +1,7 @@
 import pytest
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError
+from django.db.models import ProtectedError
 
 from cart.models import Cart, CartItem
 from store.models import Candy
@@ -73,3 +74,10 @@ def test_deleting_the_cart_deletes_its_items(cart, brittle):
     cart.delete()
 
     assert CartItem.objects.count() == 0
+
+
+def test_a_candy_in_a_cart_cannot_be_deleted(cart, brittle):
+    CartItem.objects.create(cart=cart, candy=brittle)
+
+    with pytest.raises(ProtectedError):
+        brittle.delete()

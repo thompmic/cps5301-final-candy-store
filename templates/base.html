@@ -4,41 +4,50 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Keanu's Candy Store{% endblock %}</title>
+  <title>{% block title %}Keanu's Candy Store{% endblock %} · Keanu's Candy</title>
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="{% url 'store:home' %}">Keanu's Candy Store</a>
-    <nav>
-      <a href="{% url 'store:home' %}">Candies</a>
-      {% if user.is_authenticated %}
-        <span class="user">Hi, {{ user.username }}</span>
-        {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
-        <form class="inline" method="post" action="{% url 'accounts:logout' %}">
-          {% csrf_token %}
-          <button type="submit" class="link">Log out</button>
-        </form>
-      {% else %}
-        <a href="{% url 'accounts:login' %}">Log in</a>
-        <a href="{% url 'accounts:register' %}">Register</a>
+
+<header class="site-header">
+  <a class="brand" href="{% url 'store:home' %}">Keanu's Candy</a>
+
+  <nav class="site-nav" aria-label="Main">
+    <a href="{% url 'store:home' %}">Candies</a>
+
+    {% if user.is_authenticated %}
+      {% if user.is_staff %}
+        <a href="{% url 'admin:index' %}">Admin</a>
       {% endif %}
-    </nav>
-  </header>
-
-  <main class="content">
-    {% if messages %}
-      <ul class="messages">
-        {% for message in messages %}
-          <li class="{{ message.tags }}">{{ message }}</li>
-        {% endfor %}
-      </ul>
+      {# SLOT: Michael T adds the "Cart (n)" link here in #20 #}
+      <span class="who">Hi, {{ user.username }}</span>
+      <form class="logout-form" method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="link-button">Log out</button>
+      </form>
+    {% else %}
+      {# SLOT: Michael T adds the "Cart (n)" link here in #20 #}
+      <a href="{% url 'accounts:login' %}">Log in</a>
+      <a href="{% url 'accounts:register' %}" class="btn-small">Register</a>
     {% endif %}
-    {% block content %}{% endblock %}
-  </main>
+  </nav>
+</header>
 
-  <footer class="site-footer">
-    Keanu's Candy Store, Kean University. CPS-5301 final project.
-  </footer>
+<main class="container">
+  {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}
+        <li class="msg msg-{{ message.tags }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <p>Keanu's Candy Store · CPS-5301 Final Project · Team FinalProject-8</p>
+</footer>
+
 </body>
 </html>

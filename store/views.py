@@ -1,7 +1,8 @@
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 
+from .forms import CandyForm
 from .models import Candy
 
 
@@ -22,3 +23,18 @@ def inventory(request):
         raise PermissionDenied
     candies = Candy.objects.all()
     return render(request, "store/inventory.html", {"candies": candies})
+
+
+@login_required
+def candy_add(request):
+    """Staff-only form to add a new candy to the catalog."""
+    if not request.user.is_staff:
+        raise PermissionDenied
+    if request.method == "POST":
+        form = CandyForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect("store:home")
+    else:
+        form = CandyForm()
+    return render(request, "store/candy_form.html", {"form": form})

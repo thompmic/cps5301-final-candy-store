@@ -1,4 +1,4 @@
-from django.contrib import messages
+from django.contrib.auth import get_user_model
 from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm
 from django.shortcuts import redirect, render
@@ -20,13 +20,13 @@ def logout_view(request):
 
 
 def register(request):
-    """Show the registration form.
-
-    The form validates, and nothing is saved: creating the user account is
-    one of the stories in the project backlog.
-    """
+    """Register a user from valid form data."""
     form = RegistrationForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        messages.info(request, "Registration is not available yet.")
-        return redirect("accounts:register")
+        get_user_model().objects.create_user(
+            username=form.cleaned_data["username"],
+            email=form.cleaned_data["email"],
+            password=form.cleaned_data["password"],
+        )
+        return redirect("accounts:login")
     return render(request, "accounts/register.html", {"form": form})

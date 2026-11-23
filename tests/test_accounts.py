@@ -44,3 +44,22 @@ def test_registration_rejects_mismatched_passwords(client):
     assert response.status_code == 200
     assert "The passwords do not match." in response.text
     assert not User.objects.filter(username="sam").exists()
+
+
+def test_registration_creates_user_with_hashed_password(client):
+    response = client.post(
+        reverse("accounts:register"),
+        {
+            "username": "casey",
+            "email": "casey@example.com",
+            "password": "candy-counter-2026",
+            "confirm_password": "candy-counter-2026",
+        },
+    )
+
+    user = User.objects.get(username="casey")
+
+    assert response.status_code == 302
+    assert user.email == "casey@example.com"
+    assert user.password != "candy-counter-2026"
+    assert user.check_password("candy-counter-2026")

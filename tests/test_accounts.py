@@ -55,11 +55,28 @@ def test_registration_creates_user_with_hashed_password(client):
             "password": "candy-counter-2026",
             "confirm_password": "candy-counter-2026",
         },
+        follow=True,
     )
 
     user = User.objects.get(username="casey")
 
-    assert response.status_code == 302
+    assert response.redirect_chain == [(reverse("store:home"), 302)]
+    assert client.session.get("_auth_user_id") == str(user.pk)
+    assert "Welcome, casey!" in response.text
     assert user.email == "casey@example.com"
     assert user.password != "candy-counter-2026"
     assert user.check_password("candy-counter-2026")
+
+    logout_response = client.post(reverse("accounts:logout"), follow=True)
+
+    assert logout_response.redirect_chain == [(reverse("store:home"), 302)]
+    assert "_auth_user_id" not in client.session
+
+    login_response = client.post(
+        reverse("accounts:login"),
+        {"username": "casey", "password": "candy-counter-2026"},
+        follow=True,
+    )
+
+    assert login_response.redirect_chain == [(reverse("store:home"), 302)]
+    assert client.session.get("_auth_user_id") == str(user.pk)

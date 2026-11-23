@@ -89,3 +89,18 @@ class AddCandyTests(TestCase):
         resp = self.client.post(self.url, {**self.valid, "name": "sour worms"})
         self.assertIn("name", resp.context["form"].errors)
         self.assertEqual(Candy.objects.filter(name__iexact="sour worms").count(), 1)
+
+    # --- nav link ---
+    def test_staff_sees_add_candy_link_in_nav(self):
+        self.client.login(username="staff", password="pass12345")
+        resp = self.client.get(reverse("store:home"))
+        self.assertContains(resp, f'href="{self.url}"')
+
+    def test_customer_does_not_see_add_candy_link(self):
+        self.client.login(username="customer", password="pass12345")
+        resp = self.client.get(reverse("store:home"))
+        self.assertNotContains(resp, f'href="{self.url}"')
+
+    def test_visitor_does_not_see_add_candy_link(self):
+        resp = self.client.get(reverse("store:home"))
+        self.assertNotContains(resp, f'href="{self.url}"')

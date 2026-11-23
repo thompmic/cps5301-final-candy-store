@@ -57,3 +57,21 @@ def test_count_only_includes_my_own_cart(client, logged_in):
     client.force_login(other)
 
     assert count_on_home_page(client) == 0
+
+
+def nav_html(client):
+    return client.get(reverse("store:home")).content.decode()
+
+
+def test_nav_shows_cart_count_after_adding(logged_in):
+    assert "Cart (0)" in nav_html(logged_in)
+
+    add(logged_in, "Peanut Brittle", 3)
+    add(logged_in, "Peanut Brittle", 2)
+
+    assert "Cart (5)" in nav_html(logged_in)
+
+
+def test_visitor_nav_has_no_cart_count(client):
+    # Visitors have no cart, so I don't show one in their navigation.
+    assert "Cart (" not in nav_html(client)

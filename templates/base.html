@@ -19,14 +19,15 @@
       {% if user.is_staff %}
         <a href="{% url 'admin:index' %}">Admin</a>
       {% endif %}
-      {# SLOT: Michael T adds the "Cart (n)" link here in #20 #}
+      {# I show the cart count here for signed-in customers (#20). It is plain text for now; #22 turns it into a link to the cart page. #}
+      <span class="cart-count">Cart ({{ cart_count }})</span>
       <span class="who">Hi, {{ user.username }}</span>
       <form class="logout-form" method="post" action="{% url 'accounts:logout' %}">
         {% csrf_token %}
         <button type="submit" class="link-button">Log out</button>
       </form>
     {% else %}
-      {# SLOT: Michael T adds the "Cart (n)" link here in #20 #}
+      {# I left the cart count out for visitors because only signed-in customers have a cart. #}
       <a href="{% url 'accounts:login' %}">Log in</a>
       <a href="{% url 'accounts:register' %}" class="btn-small">Register</a>
     {% endif %}

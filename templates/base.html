@@ -19,8 +19,8 @@
       {% if user.is_staff %}
         <a href="{% url 'admin:index' %}">Admin</a>
       {% endif %}
-      {# I show the cart count here for signed-in customers (#20). It is plain text for now; #22 turns it into a link to the cart page. #}
-      <span class="cart-count">Cart ({{ cart_count }})</span>
+      {# I show the cart count here for signed-in customers (#20) and made it a link to the cart page (#22). #}
+      <a class="cart-count" href="{% url 'cart:detail' %}">Cart ({{ cart_count }})</a>
       <span class="who">Hi, {{ user.username }}</span>
       <form class="logout-form" method="post" action="{% url 'accounts:logout' %}">
         {% csrf_token %}

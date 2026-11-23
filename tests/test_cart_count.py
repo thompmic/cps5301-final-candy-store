@@ -72,6 +72,11 @@ def test_nav_shows_cart_count_after_adding(logged_in):
     assert "Cart (5)" in nav_html(logged_in)
 
 
+def test_cart_count_links_to_the_cart_page(logged_in):
+    # I made the count a link so customers can click it to see their cart (#22).
+    assert f'href="{reverse("cart:detail")}">Cart (0)</a>' in nav_html(logged_in)
+
+
 def test_visitor_nav_has_no_cart_count(client):
     # Visitors have no cart, so I don't show one in their navigation.
     assert "Cart (" not in nav_html(client)

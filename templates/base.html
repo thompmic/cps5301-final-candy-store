@@ -17,6 +17,7 @@
 
     {% if user.is_authenticated %}
       {% if user.is_staff %}
+        <a href="{% url 'store:candy_add' %}">Add candy</a>
         <a href="{% url 'admin:index' %}">Admin</a>
       {% endif %}
       {# I show the cart count here for signed-in customers (#20). It is plain text for now; #22 turns it into a link to the cart page. #}

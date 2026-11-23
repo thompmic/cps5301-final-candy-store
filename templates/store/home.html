@@ -2,16 +2,23 @@
 
 {% block content %}
 <h1>Our candies</h1>
-<div class="grid">
+<div class="candy-grid grid">
   {% for candy in candies %}
     <article class="card">
-      <h2><a href="{% url 'store:candy_detail' candy.pk %}">{{ candy.name }}</a></h2>
-      <p class="price">${{ candy.price }}</p>
-      {% if candy.in_stock %}
-        <p class="stock">{{ candy.stock }} in stock</p>
-      {% else %}
-        <p class="stock out">Out of stock</p>
-      {% endif %}
+      <div class="card-heading">
+        <h2><a href="{% url 'store:candy_detail' candy.pk %}">{{ candy.name }}</a></h2>
+        {% if candy.bundle_eligible %}
+          <span class="bundle-badge">Bundle deal</span>
+        {% endif %}
+      </div>
+      <div class="card-details">
+        <p class="price">${{ candy.price }}</p>
+        {% if candy.in_stock %}
+          <p class="stock">{{ candy.stock }} in stock</p>
+        {% else %}
+          <p class="stock out">Out of stock</p>
+        {% endif %}
+      </div>
     </article>
   {% empty %}
     <p>No candies in the catalog yet.</p>

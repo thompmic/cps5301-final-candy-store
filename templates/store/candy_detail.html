@@ -4,21 +4,28 @@
 
 {% block content %}
 <article class="detail">
-  <h1>{{ candy.name }}</h1>
-  <p>{{ candy.description }}</p>
-  <p class="price">${{ candy.price }}</p>
-  {% if candy.in_stock %}
-    <p class="stock">{{ candy.stock }} in stock</p>
-    {# I only show the form when the candy is in stock, so a sold-out candy has no Add button. #}
-    <form method="post" action="{% url 'cart:add' candy.pk %}" class="add-to-cart">
-      {% csrf_token %}
-      <label for="quantity">Quantity</label>
-      <input type="number" id="quantity" name="quantity" value="1" min="1" max="{{ candy.stock }}">
-      <button type="submit">Add to cart</button>
-    </form>
-  {% else %}
-    <p class="stock out">Out of stock</p>
-  {% endif %}
+  <div class="detail-heading">
+    <h1>{{ candy.name }}</h1>
+    {% if candy.bundle_eligible %}
+      <span class="bundle-badge">Bundle deal</span>
+    {% endif %}
+  </div>
+  <p class="detail-description">{{ candy.description }}</p>
+  <div class="detail-purchase">
+    <p class="price">${{ candy.price }}</p>
+    {% if candy.in_stock %}
+      <p class="stock">{{ candy.stock }} in stock</p>
+      {# I only show the form when the candy is in stock, so a sold-out candy has no Add button. #}
+      <form method="post" action="{% url 'cart:add' candy.pk %}" class="add-to-cart">
+        {% csrf_token %}
+        <label for="quantity">Quantity</label>
+        <input type="number" id="quantity" name="quantity" value="1" min="1" max="{{ candy.stock }}">
+        <button type="submit">Add to cart</button>
+      </form>
+    {% else %}
+      <p class="stock out">Out of stock</p>
+    {% endif %}
+  </div>
   {% if candy.bundle_eligible %}
     <p class="deal">Bundle deal: every third one is free.</p>
   {% endif %}

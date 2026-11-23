@@ -49,6 +49,8 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                # I added this so every page knows how many items are in the cart (#20).
+                "cart.context_processors.cart_count",
             ],
         },
     },

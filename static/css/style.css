@@ -197,6 +197,103 @@ a {
   font-weight: 600;
 }
 
+/* Catalog cards and candy detail */
+.candy-grid {
+  align-items: stretch;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 150px;
+  box-shadow: 0 3px 10px rgba(15, 37, 64, 0.06);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.card:hover {
+  border-color: #b8c4d6;
+  box-shadow: 0 6px 16px rgba(15, 37, 64, 0.12);
+}
+
+.card-heading,
+.detail-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.card-details {
+  margin-top: 12px;
+}
+
+.bundle-badge {
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #fff3d6;
+  color: #7a4a00;
+  border: 1px solid #f1d596;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.detail {
+  max-width: 680px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+}
+
+.detail h1 {
+  margin: 0;
+}
+
+.detail-description {
+  color: var(--muted);
+  margin: 12px 0 18px;
+}
+
+.detail-purchase {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.add-to-cart {
+  max-width: 240px;
+  margin-top: 12px;
+}
+
+.add-to-cart label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.add-to-cart input {
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+}
+
+.add-to-cart button {
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
 .form {
   max-width: 360px;
 }

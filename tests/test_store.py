@@ -32,18 +32,21 @@ def test_sold_out_candy_is_marked_out_of_stock(client):
 
 
 @pytest.mark.parametrize(
-    ("candy_name", "has_badge"),
+    ("candy_name", "has_deal"),
     [
         ("Gummy Bears", True),
         ("Peanut Brittle", False),
     ],
 )
-def test_bundle_badge_is_only_on_bundle_eligible_candies(client, candy_name, has_badge):
+def test_bundle_deal_text_is_only_on_bundle_eligible_candies(
+    client, candy_name, has_deal
+):
     candy = Candy.objects.get(name=candy_name)
 
     response = client.get(reverse("store:candy_detail", args=[candy.pk]))
 
-    assert ("Bundle deal" in response.text) is has_badge
+    deal_text = "Bundle deal: every third one is free."
+    assert (deal_text in response.text) is has_deal
 
 
 def test_catalog_badges_only_bundle_eligible_candies(client):

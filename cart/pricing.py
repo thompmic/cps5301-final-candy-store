@@ -17,15 +17,36 @@ class Price(ABC):
     @abstractmethod
     def amount(self) -> Decimal: ...
 
+    # Michael S suggested these in his review of !8: PriceRule reads
+    # unit_price and quantity from whatever it wraps, so I made them part of
+    # the contract. Now a Price that forgets them fails right away instead of
+    # crashing later inside a rule.
+    @property
+    @abstractmethod
+    def unit_price(self) -> Decimal: ...
+
+    @property
+    @abstractmethod
+    def quantity(self) -> int: ...
+
 
 class LinePrice(Price):
     """Concrete component: the plain price, unit price times quantity."""
 
     # I kept the unit price and quantity on the object because the rules
-    # that wrap this later (like the bundle deal) need to read them.
+    # that wrap this later (like the bundle deal) need to read them. They are
+    # properties now so they count as implementing the abstract ones on Price.
     def __init__(self, unit_price: Decimal, quantity: int):
-        self.unit_price = unit_price
-        self.quantity = quantity
+        self._unit_price = unit_price
+        self._quantity = quantity
+
+    @property
+    def unit_price(self) -> Decimal:
+        return self._unit_price
+
+    @property
+    def quantity(self) -> int:
+        return self._quantity
 
     def amount(self) -> Decimal:
         return self.unit_price * self.quantity

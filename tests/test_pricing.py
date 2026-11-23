@@ -21,6 +21,24 @@ def test_price_is_abstract_and_cannot_be_used_on_its_own():
         Price()
 
 
+def test_a_price_must_say_its_unit_price_and_quantity():
+    # I check that a Price with only amount() can't be made, because the
+    # rules that wrap it need unit_price and quantity too.
+    class AmountOnly(Price):
+        def amount(self):
+            return Decimal("1.00")
+
+    with pytest.raises(TypeError):
+        AmountOnly()
+
+
+def test_a_line_price_reports_its_unit_price_and_quantity():
+    price = LinePrice(Decimal("2.25"), 3)
+
+    assert price.unit_price == Decimal("2.25")
+    assert price.quantity == 3
+
+
 def test_a_plain_price_rule_does_not_change_the_amount():
     price = PriceRule(LinePrice(Decimal("2.25"), 3))
 

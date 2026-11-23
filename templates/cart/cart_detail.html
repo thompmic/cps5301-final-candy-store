@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Your cart | Keanu's Candy Store{% endblock %}
+
+{% block content %}
+<h1>Your cart</h1>
+
+{% if lines %}
+  <table class="cart-table">
+    <thead>
+      <tr>
+        <th>Candy</th>
+        <th>Unit price</th>
+        <th>Quantity</th>
+        <th>Saving</th>
+        <th>Line total</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for line in lines %}
+      <tr>
+        <td><a href="{% url 'store:candy_detail' line.candy.pk %}">{{ line.candy.name }}</a></td>
+        <td>${{ line.unit_price }}</td>
+        <td>{{ line.quantity }}</td>
+        {# I only show a saving when the bundle deal took something off. #}
+        <td>{% if line.saving %}<span class="saving">-${{ line.saving }}</span>{% endif %}</td>
+        <td>${{ line.line_total }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      {% if total_saving %}
+      <tr>
+        <th colspan="4">You save</th>
+        <td><span class="saving">-${{ total_saving }}</span></td>
+      </tr>
+      {% endif %}
+      <tr>
+        <th colspan="4">Cart total</th>
+        <td class="cart-total">${{ cart_total }}</td>
+      </tr>
+    </tfoot>
+  </table>
+{% else %}
+  {# I link back to the candies so an empty cart isn't a dead end. #}
+  <p>Your cart is empty. <a href="{% url 'store:home' %}">Browse the candies</a>.</p>
+{% endif %}
+{% endblock %}

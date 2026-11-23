@@ -2,11 +2,13 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect
 from django.views.decorators.http import require_POST
+from django.shortcuts import render
 
 from store.models import Candy
 
 from .forms import AddToCartForm
 from .models import Cart, CartItem
+from .pricing import line_total
 
 
 # I used login_required so a visitor is sent to the login page and nothing is
@@ -36,3 +38,37 @@ def add_to_cart(request, candy_id):
             messages.error(request, error)
 
     return redirect("store:candy_detail", pk=candy.pk)
+
+
+# I used login_required here because the cart belongs to a signed-in
+# customer. This page is a GET, so coming back to it after logging in works.
+@login_required
+def cart_detail(request):
+    cart = Cart.objects.filter(user=request.user).first()
+    items = cart.items.select_related("candy").order_by("candy__name") if cart else []
+
+    lines = []
+    for item in items:
+        candy = item.candy
+        # I price each line with line_total from #21, so the bundle deal is
+        # applied in one place. The saving is what the deal took off.
+        total = line_total(candy, item.quantity)
+        lines.append(
+            {
+                "candy": candy,
+                "quantity": item.quantity,
+                "unit_price": candy.price,
+                "line_total": total,
+                "saving": candy.price * item.quantity - total,
+            }
+        )
+
+    return render(
+        request,
+        "cart/cart_detail.html",
+        {
+            "lines": lines,
+            "cart_total": sum(line["line_total"] for line in lines),
+            "total_saving": sum(line["saving"] for line in lines),
+        },
+    )

@@ -68,6 +68,12 @@ a {
   font-size: 0.95rem;
 }
 
+/* I made the cart count white like the nav links so it stands out next to "Hi, name". */
+.site-nav .cart-count {
+  color: #fff;
+  font-weight: 600;
+}
+
 .logout-form {
   display: inline;
   margin: 0;

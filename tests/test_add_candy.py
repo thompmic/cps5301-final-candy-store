@@ -59,7 +59,9 @@ class AddCandyTests(TestCase):
         resp = self.client.post(self.url, {**self.valid, field: value})
         self.assertEqual(resp.status_code, 200)  # form re-rendered
         self.assertIn(field, resp.context["form"].errors)
-        self.assertFalse(Candy.objects.filter(description=self.valid["description"]).exists())
+        self.assertFalse(
+            Candy.objects.filter(description=self.valid["description"]).exists()
+        )
 
     def test_zero_price_rejected(self):
         self._assert_rejected("price", "0")

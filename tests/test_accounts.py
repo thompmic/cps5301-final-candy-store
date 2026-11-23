@@ -1,5 +1,6 @@
 import pytest
 from django.contrib.auth.models import User
+from django.test import Client
 from django.urls import reverse
 
 pytestmark = pytest.mark.django_db
@@ -44,6 +45,48 @@ def test_registration_rejects_mismatched_passwords(client):
     assert response.status_code == 200
     assert "The passwords do not match." in response.text
     assert not User.objects.filter(username="sam").exists()
+
+
+@pytest.mark.django_db(transaction=True)
+def test_registration_rejects_taken_username():
+    User.objects.create_user(username="taken", password="existing-password")
+    client = Client(raise_request_exception=False)
+
+    response = client.post(
+        reverse("accounts:register"),
+        {
+            "username": "taken",
+            "email": "new@example.com",
+            "password": "candy-counter-2026",
+            "confirm_password": "candy-counter-2026",
+        },
+    )
+
+    assert User.objects.filter(username="taken").count() == 1
+    assert response.status_code == 200
+    assert "username" in response.context["form"].errors
+
+
+@pytest.mark.parametrize(
+    ("username", "password"),
+    [("short-password", "tiny"), ("common-password", "password")],
+)
+def test_registration_rejects_passwords_rejected_by_django_validators(
+    client, username, password
+):
+    response = client.post(
+        reverse("accounts:register"),
+        {
+            "username": username,
+            "email": f"{username}@example.com",
+            "password": password,
+            "confirm_password": password,
+        },
+    )
+
+    assert not User.objects.filter(username=username).exists()
+    assert response.status_code == 200
+    assert "password" in response.context["form"].errors
 
 
 def test_registration_creates_user_with_hashed_password(client):

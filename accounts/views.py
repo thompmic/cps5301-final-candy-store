@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm
@@ -23,10 +24,12 @@ def register(request):
     """Register a user from valid form data."""
     form = RegistrationForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        get_user_model().objects.create_user(
+        user = get_user_model().objects.create_user(
             username=form.cleaned_data["username"],
             email=form.cleaned_data["email"],
             password=form.cleaned_data["password"],
         )
-        return redirect("accounts:login")
+        login(request, user)
+        messages.success(request, f"Welcome, {user.username}!")
+        return redirect("store:home")
     return render(request, "accounts/register.html", {"form": form})

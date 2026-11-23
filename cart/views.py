@@ -1,6 +1,7 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import redirect_to_login
 from django.shortcuts import get_object_or_404, redirect
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from store.models import Candy
@@ -9,12 +10,15 @@ from .forms import AddToCartForm
 from .models import Cart, CartItem
 
 
-# I used login_required so a visitor is sent to the login page and nothing is
-# added, and require_POST because adding to the cart changes data.
-@login_required
+# I used require_POST because adding to the cart changes data.
 @require_POST
 def add_to_cart(request, candy_id):
     candy = get_object_or_404(Candy, pk=candy_id)
+    # A visitor is sent to log in and nothing is added. I used to do this with
+    # login_required, but that set "next" to this POST-only URL, so coming back
+    # after logging in would hit a 405. Now "next" is the candy's page instead.
+    if not request.user.is_authenticated:
+        return redirect_to_login(reverse("store:candy_detail", args=[candy.pk]))
     # I create the cart the first time a customer adds something to it.
     cart, _ = Cart.objects.get_or_create(user=request.user)
     item = cart.items.filter(candy=candy).first()

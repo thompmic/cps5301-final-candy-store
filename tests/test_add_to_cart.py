@@ -56,6 +56,24 @@ def test_a_visitor_is_sent_to_log_in_and_nothing_is_added(client, brittle):
     assert CartItem.objects.count() == 0
 
 
+def test_a_visitor_comes_back_to_the_candy_page_after_logging_in(client, brittle):
+    candy_page = reverse("store:candy_detail", args=[brittle.pk])
+
+    # I check that "next" is the candy's page and not /cart/add/, because
+    # /cart/add/ only takes POST and coming back to it would give a 405.
+    response = add(client, brittle, 1)
+    assert response.url == f"{reverse('accounts:login')}?next={candy_page}"
+
+    # Logging in from that link lands on the candy page, and nothing was added.
+    response = client.post(
+        response.url, {"username": "admin", "password": "cps5301", "next": candy_page}
+    )
+    assert response.status_code == 302
+    assert response.url == candy_page
+    assert client.get(response.url).status_code == 200
+    assert CartItem.objects.count() == 0
+
+
 @pytest.mark.parametrize("quantity", [0, -1, "abc"])
 def test_a_bad_quantity_is_rejected_and_the_cart_does_not_change(
     logged_in, brittle, quantity

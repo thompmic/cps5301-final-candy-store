@@ -38,3 +38,19 @@ def candy_add(request):
     else:
         form = CandyForm()
     return render(request, "store/candy_form.html", {"form": form})
+
+
+@login_required
+def candy_edit(request, pk):
+    """Staff-only form to change an existing candy."""
+    if not request.user.is_staff:
+        raise PermissionDenied
+    candy = get_object_or_404(Candy, pk=pk)
+    if request.method == "POST":
+        form = CandyForm(request.POST, instance=candy)
+        if form.is_valid():
+            form.save()
+            return redirect("store:candy_detail", pk=candy.pk)
+    else:
+        form = CandyForm(instance=candy)
+    return render(request, "store/candy_form.html", {"form": form, "candy": candy})

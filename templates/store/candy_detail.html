@@ -6,6 +6,9 @@
 <article class="detail">
   <div class="detail-heading">
     <h1>{{ candy.name }}</h1>
+    {% if user.is_staff %}
+      <a href="{% url 'store:candy_edit' candy.pk %}" class="btn-small">Edit</a>
+    {% endif %}
   </div>
   <p class="detail-description">{{ candy.description }}</p>
   <div class="detail-purchase">

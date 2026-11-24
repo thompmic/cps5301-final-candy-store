@@ -12,7 +12,10 @@ class CandyForm(forms.ModelForm):
 
     def clean_name(self):
         name = self.cleaned_data["name"].strip()
-        if Candy.objects.filter(name__iexact=name).exists():
+        others = Candy.objects.filter(name__iexact=name)
+        if self.instance.pk:  # editing: don't compare the candy with itself
+            others = others.exclude(pk=self.instance.pk)
+        if others.exists():
             raise forms.ValidationError("A candy with this name already exists.")
         return name
 

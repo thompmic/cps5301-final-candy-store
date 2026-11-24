@@ -1,13 +1,21 @@
 {% extends "base.html" %}
 
 {% block content %}
-<h1>Add a candy</h1>
+{% if candy %}
+  <h1>Edit {{ candy.name }}</h1>
+{% else %}
+  <h1>Add a candy</h1>
+{% endif %}
 
 <form method="post" novalidate>
   {% csrf_token %}
   {{ form.as_p }}
-  <button type="submit">Add candy</button>
+  <button type="submit">{% if candy %}Save changes{% else %}Add candy{% endif %}</button>
 </form>
 
-<p><a href="{% url 'store:inventory' %}">Back to inventory</a></p>
+{% if candy %}
+  <p><a href="{% url 'store:candy_detail' candy.pk %}">Cancel</a></p>
+{% else %}
+  <p><a href="{% url 'store:inventory' %}">Back to inventory</a></p>
+{% endif %}
 {% endblock %}

@@ -340,3 +340,29 @@ a {
 }
 
 /* ---- Restyle pieces added in #12 and #13 go below this line ---- */
+
+/* I styled the cart table so the money columns line up and savings stand out (#22). */
+.cart-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+}
+
+.cart-table th,
+.cart-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #e3e8ef;
+  text-align: left;
+}
+
+.cart-table tfoot th {
+  text-align: right;
+}
+
+.cart-table .saving {
+  color: #1a7f37;
+}
+
+.cart-table .cart-total {
+  font-weight: 700;
+}

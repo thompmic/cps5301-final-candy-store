@@ -44,6 +44,48 @@ def add_to_cart(request, candy_id):
     return redirect("store:candy_detail", pk=candy.pk)
 
 
+# I used require_POST because changing a quantity changes data.
+@require_POST
+def update_cart_item(request, item_id):
+    # Same visitor handling as remove_from_cart: log in, then back to the cart.
+    if not request.user.is_authenticated:
+        return redirect_to_login(reverse("cart:detail"))
+    # Same owner check as remove_from_cart: someone else's line is a 404.
+    item = get_object_or_404(CartItem, pk=item_id, cart__user=request.user)
+
+    # I reuse AddToCartForm with already_in_cart=0, because here the number is
+    # the new quantity, not an amount to add on top. That way the min of 1 and
+    # the stock check are the same rules as adding to the cart.
+    form = AddToCartForm(request.POST, candy=item.candy, already_in_cart=0)
+    if form.is_valid():
+        item.quantity = form.cleaned_data["quantity"]
+        item.save()
+        messages.success(
+            request, f"Updated {item.candy.name} to {item.quantity} in your cart."
+        )
+    else:
+        for error in form.errors["quantity"]:
+            messages.error(request, error)
+
+    return redirect("cart:detail")
+
+
+# I used require_POST because removing a line changes data, the same as adding.
+@require_POST
+def remove_from_cart(request, item_id):
+    # A visitor has no cart, so I send them to log in and come back to the cart
+    # page. I didn't use login_required for the same 405 reason as add_to_cart.
+    if not request.user.is_authenticated:
+        return redirect_to_login(reverse("cart:detail"))
+    # I look the line up through the customer's own cart, so someone else's
+    # item id gives a 404 and they can't tell whether that line exists.
+    item = get_object_or_404(CartItem, pk=item_id, cart__user=request.user)
+    name = item.candy.name
+    item.delete()
+    messages.success(request, f"Removed {name} from your cart.")
+    return redirect("cart:detail")
+
+
 # I used login_required here because the cart belongs to a signed-in
 # customer. This page is a GET, so coming back to it after logging in works.
 @login_required
@@ -59,6 +101,9 @@ def cart_detail(request):
         total = line_total(candy, item.quantity)
         lines.append(
             {
+                # I added the item id so each line's Update and Remove forms
+                # know which cart line to post to (#23).
+                "item_id": item.pk,
                 "candy": candy,
                 "quantity": item.quantity,
                 "unit_price": candy.price,

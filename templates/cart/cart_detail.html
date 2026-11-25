@@ -14,6 +14,7 @@
         <th>Quantity</th>
         <th>Saving</th>
         <th>Line total</th>
+        <th><span class="visually-hidden">Remove</span></th>
       </tr>
     </thead>
     <tbody>
@@ -21,10 +22,26 @@
       <tr>
         <td><a href="{% url 'store:candy_detail' line.candy.pk %}">{{ line.candy.name }}</a></td>
         <td>${{ line.unit_price }}</td>
-        <td>{{ line.quantity }}</td>
+        <td>
+          {# I made the quantity a small form so the customer can change it right here (#23). #}
+          {# max is the stock, so the browser stops numbers over it; the view checks again. #}
+          <form method="post" action="{% url 'cart:update' line.item_id %}" class="cart-qty">
+            {% csrf_token %}
+            <label for="qty-{{ line.item_id }}" class="visually-hidden">Quantity of {{ line.candy.name }}</label>
+            <input type="number" id="qty-{{ line.item_id }}" name="quantity" value="{{ line.quantity }}" min="1" max="{{ line.candy.stock }}">
+            <button type="submit">Update</button>
+          </form>
+        </td>
         {# I only show a saving when the bundle deal took something off. #}
         <td>{% if line.saving %}<span class="saving">-${{ line.saving }}</span>{% endif %}</td>
         <td>${{ line.line_total }}</td>
+        <td>
+          {# Remove is a POST form too, not a link, because it deletes data. #}
+          <form method="post" action="{% url 'cart:remove' line.item_id %}" class="cart-remove">
+            {% csrf_token %}
+            <button type="submit">Remove</button>
+          </form>
+        </td>
       </tr>
       {% endfor %}
     </tbody>
@@ -33,11 +50,13 @@
       <tr>
         <th colspan="4">You save</th>
         <td><span class="saving">-${{ total_saving }}</span></td>
+        <td></td>
       </tr>
       {% endif %}
       <tr>
         <th colspan="4">Cart total</th>
         <td class="cart-total">${{ cart_total }}</td>
+        <td></td>
       </tr>
     </tfoot>
   </table>

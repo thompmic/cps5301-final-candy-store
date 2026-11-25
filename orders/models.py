@@ -56,3 +56,21 @@ class Order(models.Model):
 
     def __str__(self):
         return f"Order {self.number}"
+
+
+class OrderItem(models.Model):
+    """One candy in an order: how many were bought and what they cost."""
+
+    # I added related_name="items" so I can write order.items.all(), the same
+    # way the cart does. Deleting an order takes its items with it.
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="items")
+    # I used PROTECT so a candy that someone already ordered can't be deleted
+    # from the catalog and leave a hole in their order history.
+    candy = models.ForeignKey("store.Candy", on_delete=models.PROTECT)
+    quantity = models.PositiveIntegerField()
+    # I save what was actually paid for this line (after the bundle deal),
+    # not the candy's price, because the price can change after the order.
+    price_paid = models.DecimalField(max_digits=8, decimal_places=2)
+
+    def __str__(self):
+        return f"{self.quantity} x {self.candy}"

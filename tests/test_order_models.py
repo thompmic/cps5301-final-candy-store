@@ -6,7 +6,8 @@ from django.contrib.auth import get_user_model
 from django.db import IntegrityError
 from django.db.models import ProtectedError
 
-from orders.models import Order
+from orders.models import Order, OrderItem
+from store.models import Candy
 
 pytestmark = pytest.mark.django_db
 
@@ -70,3 +71,56 @@ def test_a_customer_with_orders_cannot_be_deleted(customer):
 
     with pytest.raises(ProtectedError):
         customer.delete()
+
+
+@pytest.fixture
+def candy():
+    return Candy.objects.create(
+        name="Test Gummy Worms", description="Chewy.", price=Decimal("2.50"), stock=10
+    )
+
+
+def test_items_belong_to_their_order(customer, candy):
+    order = make_order(customer)
+    other_order = make_order(customer)
+    item = OrderItem.objects.create(
+        order=order, candy=candy, quantity=3, price_paid=Decimal("5.00")
+    )
+
+    assert list(order.items.all()) == [item]
+    assert other_order.items.count() == 0
+    assert str(item) == "3 x Test Gummy Worms"
+
+
+def test_an_item_keeps_the_price_paid_after_the_candy_price_changes(customer, candy):
+    order = make_order(customer)
+    item = OrderItem.objects.create(
+        order=order, candy=candy, quantity=3, price_paid=Decimal("5.00")
+    )
+
+    candy.price = Decimal("9.99")
+    candy.save()
+    item.refresh_from_db()
+
+    assert item.price_paid == Decimal("5.00")
+
+
+def test_deleting_an_order_deletes_its_items(customer, candy):
+    order = make_order(customer)
+    OrderItem.objects.create(
+        order=order, candy=candy, quantity=1, price_paid=Decimal("2.50")
+    )
+
+    order.delete()
+
+    assert OrderItem.objects.count() == 0
+
+
+def test_a_candy_that_was_ordered_cannot_be_deleted(customer, candy):
+    order = make_order(customer)
+    OrderItem.objects.create(
+        order=order, candy=candy, quantity=1, price_paid=Decimal("2.50")
+    )
+
+    with pytest.raises(ProtectedError):
+        candy.delete()

@@ -101,6 +101,9 @@ def cart_detail(request):
         total = line_total(candy, item.quantity)
         lines.append(
             {
+                # I added the item id so each line's Update and Remove forms
+                # know which cart line to post to (#23).
+                "item_id": item.pk,
                 "candy": candy,
                 "quantity": item.quantity,
                 "unit_price": candy.price,

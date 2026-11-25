@@ -44,6 +44,22 @@ def add_to_cart(request, candy_id):
     return redirect("store:candy_detail", pk=candy.pk)
 
 
+# I used require_POST because removing a line changes data, the same as adding.
+@require_POST
+def remove_from_cart(request, item_id):
+    # A visitor has no cart, so I send them to log in and come back to the cart
+    # page. I didn't use login_required for the same 405 reason as add_to_cart.
+    if not request.user.is_authenticated:
+        return redirect_to_login(reverse("cart:detail"))
+    # I look the line up through the customer's own cart, so someone else's
+    # item id gives a 404 and they can't tell whether that line exists.
+    item = get_object_or_404(CartItem, pk=item_id, cart__user=request.user)
+    name = item.candy.name
+    item.delete()
+    messages.success(request, f"Removed {name} from your cart.")
+    return redirect("cart:detail")
+
+
 # I used login_required here because the cart belongs to a signed-in
 # customer. This page is a GET, so coming back to it after logging in works.
 @login_required

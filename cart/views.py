@@ -44,6 +44,32 @@ def add_to_cart(request, candy_id):
     return redirect("store:candy_detail", pk=candy.pk)
 
 
+# I used require_POST because changing a quantity changes data.
+@require_POST
+def update_cart_item(request, item_id):
+    # Same visitor handling as remove_from_cart: log in, then back to the cart.
+    if not request.user.is_authenticated:
+        return redirect_to_login(reverse("cart:detail"))
+    # Same owner check as remove_from_cart: someone else's line is a 404.
+    item = get_object_or_404(CartItem, pk=item_id, cart__user=request.user)
+
+    # I reuse AddToCartForm with already_in_cart=0, because here the number is
+    # the new quantity, not an amount to add on top. That way the min of 1 and
+    # the stock check are the same rules as adding to the cart.
+    form = AddToCartForm(request.POST, candy=item.candy, already_in_cart=0)
+    if form.is_valid():
+        item.quantity = form.cleaned_data["quantity"]
+        item.save()
+        messages.success(
+            request, f"Updated {item.candy.name} to {item.quantity} in your cart."
+        )
+    else:
+        for error in form.errors["quantity"]:
+            messages.error(request, error)
+
+    return redirect("cart:detail")
+
+
 # I used require_POST because removing a line changes data, the same as adding.
 @require_POST
 def remove_from_cart(request, item_id):

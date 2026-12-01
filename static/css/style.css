@@ -111,10 +111,12 @@ a {
 
 .msg {
   padding: 10px 14px;
-  border-radius: 4px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--navy);
+  border-radius: 6px;
   margin-bottom: 8px;
   background: #eef3fb;
-  border-left: 4px solid var(--navy);
+  box-shadow: 0 2px 6px rgba(15, 37, 64, 0.05);
 }
 
 .msg-success {
@@ -130,6 +132,16 @@ a {
 .msg-warning {
   background: #fdf6e3;
   border-color: var(--amber);
+}
+
+.msg-info {
+  background: #eef3fb;
+  border-color: #3478b8;
+}
+
+.msg-debug {
+  background: #f3f4f6;
+  border-color: var(--muted);
 }
 
 .site-footer {

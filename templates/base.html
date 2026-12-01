@@ -17,6 +17,7 @@
 
     {% if user.is_authenticated %}
       {% if user.is_staff %}
+        <a href="{% url 'store:inventory' %}">Inventory</a>
         <a href="{% url 'store:candy_add' %}">Add candy</a>
         <a href="{% url 'admin:index' %}">Admin</a>
       {% endif %}

@@ -456,3 +456,55 @@ a {
 .cart-table .cart-total {
   font-weight: 700;
 }
+
+/* I put the quantity box and its Update button on one line, and made Remove
+   look like a quieter button so it isn't clicked by mistake (#23). */
+.cart-qty {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0;
+}
+
+.cart-qty input {
+  width: 70px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+}
+
+.cart-qty button,
+.cart-remove button {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.cart-qty button {
+  border: 0;
+  background: var(--accent);
+  color: #fff;
+}
+
+.cart-remove {
+  margin: 0;
+}
+
+.cart-remove button {
+  border: 1px solid #b42318;
+  background: #fff;
+  color: #b42318;
+}
+
+/* I hide labels that only screen readers need, like "Quantity of ..." on
+   each cart line, without removing them from the page. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

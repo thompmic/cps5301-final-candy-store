@@ -91,3 +91,46 @@ def test_i_only_see_my_own_cart(client, logged_in):
     client.force_login(other)
 
     assert "Your cart is empty" in cart_page(client).text
+
+
+def test_each_line_has_a_quantity_form_that_posts_to_update(logged_in):
+    add(logged_in, "Peanut Brittle", 2)
+
+    response = cart_page(logged_in)
+
+    item_id = response.context["lines"][0]["item_id"]
+    assert f'action="{reverse("cart:update", args=[item_id])}"' in response.text
+    # The box starts at the current quantity and can't go past the stock (40).
+    assert 'name="quantity" value="2" min="1" max="40"' in response.text
+
+
+def test_each_line_has_a_remove_form(logged_in):
+    add(logged_in, "Peanut Brittle", 2)
+
+    response = cart_page(logged_in)
+
+    item_id = response.context["lines"][0]["item_id"]
+    assert f'action="{reverse("cart:remove", args=[item_id])}"' in response.text
+    assert ">Remove</button>" in response.text
+
+
+def test_changing_the_quantity_on_the_page_updates_the_total(logged_in):
+    add(logged_in, "Peanut Brittle", 2)
+    item_id = cart_page(logged_in).context["lines"][0]["item_id"]
+
+    response = logged_in.post(
+        reverse("cart:update", args=[item_id]), {"quantity": 4}, follow=True
+    )
+
+    # 4 x $3.50 = $14.00, and the cart page is shown again.
+    assert str(response.context["cart_total"]) == "14.00"
+    assert "$14.00" in response.text
+
+
+def test_removing_the_last_line_leaves_an_empty_cart(logged_in):
+    add(logged_in, "Peanut Brittle", 2)
+    item_id = cart_page(logged_in).context["lines"][0]["item_id"]
+
+    response = logged_in.post(reverse("cart:remove", args=[item_id]), follow=True)
+
+    assert "Your cart is empty" in response.text

@@ -50,6 +50,7 @@ def test_custom_404_page_uses_the_shared_layout(client):
         response = client.get("/this-page-does-not-exist/")
 
     assert response.status_code == 404
-    assert "Page not found" in response.content.decode()
-    assert "site-header" in response.content.decode()
-    assert "Back to the candy store" in response.content.decode()
+    html = response.content.decode()
+    assert "Page not found" in html
+    assert "site-header" in html
+    assert "Back to the candy store" in html

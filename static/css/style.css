@@ -2,6 +2,7 @@
 :root {
   --navy: #0f2540;
   --accent: #1f7a4d;
+  --accent-dark: #17613d;
   --amber: #b7791f;
   --bg: #f7f8fb;
   --card: #ffffff;
@@ -303,7 +304,7 @@ a {
 }
 
 .not-found-link:hover {
-  background: #17613d;
+  background: var(--accent-dark);
 }
 
 .detail h1 {
@@ -420,7 +421,7 @@ a {
 
 .form button:hover,
 .form input[type="submit"]:hover {
-  background: #17613d;
+  background: var(--accent-dark);
 }
 
 .errorlist {

@@ -2,6 +2,7 @@
 :root {
   --navy: #0f2540;
   --accent: #1f7a4d;
+  --accent-dark: #17613d;
   --amber: #b7791f;
   --bg: #f7f8fb;
   --card: #ffffff;
@@ -111,10 +112,12 @@ a {
 
 .msg {
   padding: 10px 14px;
-  border-radius: 4px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--navy);
+  border-radius: 6px;
   margin-bottom: 8px;
   background: #eef3fb;
-  border-left: 4px solid var(--navy);
+  box-shadow: 0 2px 6px rgba(15, 37, 64, 0.05);
 }
 
 .msg-success {
@@ -130,6 +133,16 @@ a {
 .msg-warning {
   background: #fdf6e3;
   border-color: var(--amber);
+}
+
+.msg-info {
+  background: #eef3fb;
+  border-color: #3478b8;
+}
+
+.msg-debug {
+  background: #f3f4f6;
+  border-color: var(--muted);
 }
 
 .site-footer {
@@ -256,6 +269,44 @@ a {
   background: var(--card);
 }
 
+.not-found {
+  max-width: 620px;
+  margin: 36px auto;
+  padding: 32px 24px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  text-align: center;
+  box-shadow: 0 3px 10px rgba(15, 37, 64, 0.06);
+}
+
+.not-found-code {
+  margin: 0;
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.not-found h1 {
+  margin: 4px 0 8px;
+}
+
+.not-found-link {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 10px 16px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.not-found-link:hover {
+  background: var(--accent-dark);
+}
+
 .detail h1 {
   margin: 0;
 }
@@ -301,7 +352,16 @@ a {
 }
 
 .form {
-  max-width: 360px;
+  max-width: 420px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  box-shadow: 0 3px 10px rgba(15, 37, 64, 0.06);
+}
+
+.form-wide {
+  max-width: 640px;
 }
 
 .form p {
@@ -314,12 +374,37 @@ a {
   font-weight: 600;
 }
 
-.form input {
+.form input:not([type="checkbox"]),
+.form select,
+.form textarea {
   width: 100%;
-  padding: 8px;
+  padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 6px;
   font: inherit;
+  color: var(--text);
+  background: #fff;
+}
+
+.form input[type="checkbox"] {
+  width: auto;
+  margin: 2px 6px 0 0;
+  accent-color: var(--accent);
+}
+
+.form input:focus-visible,
+.form select:focus-visible,
+.form textarea:focus-visible,
+.form button:focus-visible {
+  outline: 3px solid rgba(31, 122, 77, 0.3);
+  outline-offset: 2px;
+}
+
+.form .helptext {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.9rem;
 }
 
 .form button,
@@ -331,6 +416,12 @@ a {
   color: #fff;
   font: inherit;
   cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.form button:hover,
+.form input[type="submit"]:hover {
+  background: var(--accent-dark);
 }
 
 .errorlist {

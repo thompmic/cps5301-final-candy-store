@@ -38,7 +38,7 @@
 
 <main class="container">
   {% if messages %}
-    <ul class="messages">
+    <ul class="messages" role="status" aria-live="polite" aria-atomic="true">
       {% for message in messages %}
         <li class="msg msg-{{ message.tags }}">{{ message }}</li>
       {% endfor %}

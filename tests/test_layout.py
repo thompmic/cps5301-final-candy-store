@@ -1,5 +1,6 @@
 import pytest
 from django.contrib.auth.models import User
+from django.test import override_settings
 from django.urls import reverse
 
 pytestmark = pytest.mark.django_db
@@ -42,3 +43,13 @@ def test_every_page_uses_the_layout(client):
     assert "site-header" in html
     assert "site-footer" in html
     assert "<main" in html
+
+
+def test_custom_404_page_uses_the_shared_layout(client):
+    with override_settings(DEBUG=False):
+        response = client.get("/this-page-does-not-exist/")
+
+    assert response.status_code == 404
+    assert "Page not found" in response.content.decode()
+    assert "site-header" in response.content.decode()
+    assert "Back to the candy store" in response.content.decode()

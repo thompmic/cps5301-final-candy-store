@@ -7,7 +7,7 @@
   <h1>Add a candy</h1>
 {% endif %}
 
-<form method="post" novalidate>
+<form method="post" class="form form-wide" novalidate>
   {% csrf_token %}
   {{ form.as_p }}
   <button type="submit">{% if candy %}Save changes{% else %}Add candy{% endif %}</button>

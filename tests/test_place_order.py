@@ -6,7 +6,7 @@ from django.contrib.auth import get_user_model
 
 from cart.models import Cart, CartItem
 from orders.models import Order
-from orders.services import OutOfStockError, place_order
+from orders.services import EmptyCartError, OutOfStockError, place_order
 from store.models import Candy
 
 pytestmark = pytest.mark.django_db
@@ -203,6 +203,35 @@ def test_the_error_lists_every_short_candy(customer, gummies, chocolate):
         place_order(customer, SHIPPING)
 
     assert {candy for candy, _ in error.value.short} == {gummies, chocolate}
+
+
+# Follow-ups from Michael S's review of !19.
+def test_an_empty_cart_cannot_be_ordered(customer):
+    fill_cart(customer)
+
+    with pytest.raises(EmptyCartError):
+        place_order(customer, SHIPPING)
+
+    assert Order.objects.count() == 0
+
+
+def test_a_customer_with_no_cart_cannot_order(customer):
+    with pytest.raises(EmptyCartError):
+        place_order(customer, SHIPPING)
+
+    assert Order.objects.count() == 0
+
+
+def test_extra_shipping_keys_are_ignored(customer, gummies):
+    fill_cart(customer, (gummies, 1))
+    # I sneak in total and status to make sure they don't end up on the order.
+    sneaky = {**SHIPPING, "total": Decimal("0.01"), "status": Order.Status.DELIVERED}
+
+    order = place_order(customer, sneaky)
+
+    order.refresh_from_db()
+    assert order.total == Decimal("2.00")
+    assert order.status == Order.Status.CREATED
 
 
 def test_two_orders_get_different_numbers(customer, gummies):

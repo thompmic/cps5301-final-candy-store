@@ -9,6 +9,13 @@ from store.models import Candy
 
 from .models import Order, OrderItem
 
+# The only Order fields the checkout gets to fill in.
+SHIPPING_FIELDS = ("shipping_name", "shipping_address", "shipping_city", "shipping_zip")
+
+
+class EmptyCartError(Exception):
+    """Raised when someone tries to place an order with nothing in their cart."""
+
 
 class OutOfStockError(Exception):
     """Raised when a cart asks for more of a candy than the store has."""
@@ -31,10 +38,18 @@ def place_order(user, shipping):
     """Make one order from the user's cart and return it."""
     # I wrapped the whole thing in transaction.atomic so the order and its
     # items are saved together. If anything fails partway, nothing is kept.
-    cart = Cart.objects.get(user=user)
+    # I use filter().first() instead of get() so a customer who never had a
+    # cart gets the same EmptyCartError as one whose cart is empty.
+    cart = Cart.objects.filter(user=user).first()
     # I wrapped this in list() so the cart lines are read once, up front.
     # Otherwise the loop would read them lazily while the order is changing.
-    items = list(cart.items.select_related("candy").order_by("candy__name"))
+    items = (
+        list(cart.items.select_related("candy").order_by("candy__name")) if cart else []
+    )
+    # Michael S suggested this in his review of !19: an empty cart shouldn't
+    # turn into an order with no items and a $0 total.
+    if not items:
+        raise EmptyCartError("Your cart is empty.")
 
     # I check every line's stock BEFORE saving anything, so a short candy
     # means no order, no stock change, and the cart is left alone (#10).
@@ -44,6 +59,10 @@ def place_order(user, shipping):
     stock = dict(
         Candy.objects.select_for_update()
         .filter(pk__in=[item.candy_id for item in items])
+        # Michael S's nit from !19: locking the rows in the same order (by
+        # pk) every time means two orders can't each hold a lock the other
+        # one is waiting on, which is a deadlock on Postgres.
+        .order_by("pk")
         .values_list("pk", "stock")
     )
     # I collect every short candy instead of stopping at the first one, so
@@ -56,7 +75,12 @@ def place_order(user, shipping):
     if short:
         raise OutOfStockError(short)
 
-    order = Order.objects.create(user=user, **shipping)
+    # Michael S also pointed out that **shipping would save any extra keys,
+    # like total or status. I only take the four shipping fields now, so the
+    # caller can't set anything else on the order by accident.
+    order = Order.objects.create(
+        user=user, **{field: shipping[field] for field in SHIPPING_FIELDS}
+    )
 
     total = 0
     for item in items:

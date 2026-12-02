@@ -15,6 +15,7 @@ SHIPPING = {
     "shipping_name": "Keanu Reeves",
     "shipping_address": "1000 Morris Ave",
     "shipping_city": "Union",
+    "shipping_state": "NJ",
     "shipping_zip": "07083",
 }
 

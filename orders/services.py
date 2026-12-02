@@ -10,7 +10,14 @@ from store.models import Candy
 from .models import Order, OrderItem
 
 # The only Order fields the checkout gets to fill in.
-SHIPPING_FIELDS = ("shipping_name", "shipping_address", "shipping_city", "shipping_zip")
+# I added shipping_state so the state from the checkout form (#28) is saved.
+SHIPPING_FIELDS = (
+    "shipping_name",
+    "shipping_address",
+    "shipping_city",
+    "shipping_state",
+    "shipping_zip",
+)
 
 
 class EmptyCartError(Exception):
@@ -31,8 +38,9 @@ class OutOfStockError(Exception):
 
 # I put this in a service function instead of a view because Michael S's
 # checkout (US-07 T3) needs to call it, and it's easier to test on its own.
-# shipping is a dict with the four shipping fields on Order: shipping_name,
-# shipping_address, shipping_city and shipping_zip.
+# shipping is a dict with the five shipping fields on Order: shipping_name,
+# shipping_address, shipping_city, shipping_state and shipping_zip. The
+# checkout form's cleaned_data has exactly these keys.
 @transaction.atomic
 def place_order(user, shipping):
     """Make one order from the user's cart and return it."""

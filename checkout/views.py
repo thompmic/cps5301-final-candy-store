@@ -20,7 +20,9 @@ def checkout(request):
     # An empty cart can't be checked out (US-07 criterion 6). I check it on
     # POST too, so posting the form directly can't get past it.
     if not summary["lines"]:
-        messages.error(request, "Your cart is empty. Add some candy before checking out.")
+        messages.error(
+            request, "Your cart is empty. Add some candy before checking out."
+        )
         return redirect("cart:detail")
 
     if request.method == "POST":

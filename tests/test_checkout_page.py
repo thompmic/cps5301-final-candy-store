@@ -104,7 +104,9 @@ def test_the_page_shows_an_empty_shipping_form(logged_in, customer, gummies):
     assert set(form.fields) == set(GOOD)
 
 
-def test_the_checkout_total_matches_the_cart_page(logged_in, customer, gummies, chocolate):
+def test_the_checkout_total_matches_the_cart_page(
+    logged_in, customer, gummies, chocolate
+):
     # I check both pages agree, since they now share cart_summary.
     fill_cart(customer, (chocolate, 4), (gummies, 2))
 

@@ -63,6 +63,16 @@ def test_a_customer_only_sees_their_own_orders(client, customer):
     assert list(response.context["orders"]) == [own_order]
 
 
+def test_order_numbers_link_to_order_details(client, customer):
+    order = make_order(customer)
+    client.force_login(customer)
+
+    response = client.get(reverse("orders:list"))
+
+    detail_url = reverse("orders:detail", args=[order.number])
+    assert f'<a href="{detail_url}">{order.number}</a>' in response.text
+
+
 def test_a_customer_can_view_their_order_details(client, customer):
     order = make_order(customer)
     candy = Candy.objects.create(

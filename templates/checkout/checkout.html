@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout{% endblock %}
+
+{% block content %}
+<h1>Checkout</h1>
+
+<h2>Your order</h2>
+<table class="cart-table">
+  <thead>
+    <tr>
+      <th>Candy</th>
+      <th>Price</th>
+      <th>Quantity</th>
+      <th>Line total</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for line in lines %}
+    <tr>
+      <td>{{ line.candy.name }}</td>
+      <td>${{ line.unit_price }}</td>
+      <td>{{ line.quantity }}</td>
+      <td>
+        ${{ line.line_total }}
+        {% if line.saving %}<small>(bundle deal: you save ${{ line.saving }})</small>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    {% if total_saving %}
+    <tr>
+      <td colspan="3">You save</td>
+      <td>${{ total_saving }}</td>
+    </tr>
+    {% endif %}
+    <tr>
+      <th colspan="3">Total</th>
+      <th>${{ cart_total }}</th>
+    </tr>
+  </tfoot>
+</table>
+
+<h2>Shipping address</h2>
+<form method="post" action="{% url 'checkout:checkout' %}" novalidate>
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Continue to payment</button>
+</form>
+
+<p><a href="{% url 'cart:detail' %}">Back to cart</a></p>
+{% endblock %}

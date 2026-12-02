@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Your orders | Keanu's Candy Store{% endblock %}
+
+{% block content %}
+<h1>Your orders</h1>
+
+{% if orders %}
+  <table class="cart-table">
+    <thead>
+      <tr>
+        <th scope="col">Order</th>
+        <th scope="col">Placed</th>
+        <th scope="col">Status</th>
+        <th scope="col">Items</th>
+        <th scope="col">Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for order in orders %}
+      <tr>
+        <td>{{ order.number }}</td>
+        <td>{{ order.created_at|date:"M j, Y" }}</td>
+        <td>{{ order.get_status_display }}</td>
+        <td>
+          <ul>
+            {% for item in order.items.all %}
+            <li>{{ item.quantity }} x {{ item.candy.name }}: ${{ item.price_paid|floatformat:2 }}</li>
+            {% empty %}
+            <li>No items listed.</li>
+            {% endfor %}
+          </ul>
+        </td>
+        <td>${{ order.total|floatformat:2 }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>You have no orders yet.</p>
+{% endif %}
+{% endblock %}

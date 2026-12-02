@@ -39,6 +39,16 @@ def test_a_visitor_is_redirected_to_log_in(client):
     assert response.url == f"{reverse('accounts:login')}?next={orders_url}"
 
 
+def test_a_visitor_is_redirected_to_log_in_for_order_details(client, customer):
+    order = make_order(customer)
+    order_url = reverse("orders:detail", args=[order.number])
+
+    response = client.get(order_url)
+
+    assert response.status_code == 302
+    assert response.url == f"{reverse('accounts:login')}?next={order_url}"
+
+
 def test_a_customer_only_sees_their_own_orders(client, customer):
     own_order = make_order(customer)
     other_customer = get_user_model().objects.create_user(

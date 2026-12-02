@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Order {{ order.number }} | Keanu's Candy Store{% endblock %}
+
+{% block content %}
+<h1>Order {{ order.number }}</h1>
+
+<p>Placed {{ order.created_at|date:"M j, Y" }}</p>
+<p><strong>Status:</strong> {{ order.get_status_display }}</p>
+
+<section aria-labelledby="shipping-address-heading">
+  <h2 id="shipping-address-heading">Shipping address</h2>
+  <address>
+    {{ order.shipping_name }}<br>
+    {{ order.shipping_address }}<br>
+    {{ order.shipping_city }}, {{ order.shipping_zip }}
+  </address>
+</section>
+
+<section aria-labelledby="order-items-heading">
+  <h2 id="order-items-heading">Items</h2>
+  <ul>
+    {% for item in order.items.all %}
+    <li>{{ item.quantity }} x {{ item.candy.name }}: ${{ item.price_paid|floatformat:2 }}</li>
+    {% empty %}
+    <li>No items listed.</li>
+    {% endfor %}
+  </ul>
+  <p><strong>Total:</strong> ${{ order.total|floatformat:2 }}</p>
+</section>
+
+<section aria-labelledby="status-history-heading">
+  <h2 id="status-history-heading">Status history</h2>
+  <ol>
+    {% for entry in order.status_history.all %}
+    <li>{{ entry.get_status_display }} — {{ entry.created_at|date:"M j, Y, g:i a" }}</li>
+    {% empty %}
+    <li>No status history available.</li>
+    {% endfor %}
+  </ol>
+</section>
+
+<p><a href="{% url 'orders:list' %}">Back to your orders</a></p>
+{% endblock %}

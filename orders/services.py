@@ -1,9 +1,11 @@
 """Turning a customer's cart into an order (US-06)."""
 
 from django.db import transaction
+from django.db.models import F
 
 from cart.models import Cart
 from cart.pricing import line_total
+from store.models import Candy
 
 from .models import Order, OrderItem
 
@@ -18,7 +20,9 @@ def place_order(user, shipping):
     # I wrapped the whole thing in transaction.atomic so the order and its
     # items are saved together. If anything fails partway, nothing is kept.
     cart = Cart.objects.get(user=user)
-    items = cart.items.select_related("candy").order_by("candy__name")
+    # I wrapped this in list() so the cart lines are read once, up front.
+    # Otherwise the loop would read them lazily while the order is changing.
+    items = list(cart.items.select_related("candy").order_by("candy__name"))
 
     order = Order.objects.create(user=user, **shipping)
 
@@ -35,7 +39,18 @@ def place_order(user, shipping):
         )
         total += paid
 
+        # I lower the stock with F() so the database does the subtraction
+        # itself. That way two orders at the same moment can't both read the
+        # old stock and each write back their own number.
+        Candy.objects.filter(pk=item.candy.pk).update(
+            stock=F("stock") - item.quantity
+        )
+
     # I save the total once at the end, after every line has been priced.
     order.total = total
     order.save(update_fields=["total"])
+
+    # I delete the cart's lines but keep the Cart itself, the same as when a
+    # customer removes every line by hand. The next add_to_cart reuses it.
+    cart.items.all().delete()
     return order

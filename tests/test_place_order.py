@@ -108,6 +108,38 @@ def test_a_placed_order_has_a_kc_number_and_is_created(customer, gummies):
     assert order.status == Order.Status.CREATED
 
 
+# Criterion 3: each candy's stock goes down, and the cart is emptied.
+def test_placing_an_order_lowers_each_candys_stock(customer, gummies, chocolate):
+    fill_cart(customer, (gummies, 2), (chocolate, 5))
+
+    place_order(customer, SHIPPING)
+
+    gummies.refresh_from_db()
+    chocolate.refresh_from_db()
+    assert gummies.stock == 18
+    # I check that stock drops by every unit ordered, even the free bundle one.
+    assert chocolate.stock == 15
+
+
+def test_a_candy_not_in_the_cart_keeps_its_stock(customer, gummies, chocolate):
+    fill_cart(customer, (gummies, 1))
+
+    place_order(customer, SHIPPING)
+
+    chocolate.refresh_from_db()
+    assert chocolate.stock == 20
+
+
+def test_placing_an_order_empties_the_cart(customer, gummies, chocolate):
+    cart = fill_cart(customer, (gummies, 2), (chocolate, 1))
+
+    order = place_order(customer, SHIPPING)
+
+    assert cart.items.count() == 0
+    # The order still has its items after the cart lines are gone.
+    assert order.items.count() == 2
+
+
 def test_two_orders_get_different_numbers(customer, gummies):
     # I used a second customer with their own cart, because placing an order
     # empties the cart (part 2), so the same cart can't be ordered twice.

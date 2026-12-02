@@ -80,6 +80,18 @@ def test_a_customer_can_view_their_order_details(client, customer):
     assert "Created" in response.text
 
 
+def test_a_customer_can_view_their_order_status_history(client, customer):
+    order = make_order(customer)
+    order.status_history.create(status=Order.Status.SHIPPED)
+    client.force_login(customer)
+
+    response = client.get(reverse("orders:detail", args=[order.number]))
+
+    assert response.status_code == 200
+    assert "Status history" in response.text
+    assert "Shipped" in response.text
+
+
 def test_a_customer_cannot_view_another_customers_order(client, customer):
     other_customer = get_user_model().objects.create_user(
         username="neo", password="candy-pass-123"

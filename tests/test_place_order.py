@@ -6,7 +6,7 @@ from django.contrib.auth import get_user_model
 
 from cart.models import Cart, CartItem
 from orders.models import Order
-from orders.services import place_order
+from orders.services import OutOfStockError, place_order
 from store.models import Candy
 
 pytestmark = pytest.mark.django_db
@@ -138,6 +138,71 @@ def test_placing_an_order_empties_the_cart(customer, gummies, chocolate):
     assert cart.items.count() == 0
     # The order still has its items after the cart lines are gone.
     assert order.items.count() == 2
+
+
+# Criterion 4: not enough stock means no order, no stock change, cart stays.
+def test_ordering_exactly_the_stock_left_works(customer, gummies):
+    # I added this edge case so the check is "more than the stock", not
+    # "the same as the stock". Buying the last 20 should be fine.
+    fill_cart(customer, (gummies, 20))
+
+    place_order(customer, SHIPPING)
+
+    gummies.refresh_from_db()
+    assert gummies.stock == 0
+
+
+def test_not_enough_stock_creates_no_order(customer, gummies, chocolate):
+    fill_cart(customer, (gummies, 1), (chocolate, 21))
+
+    with pytest.raises(OutOfStockError):
+        place_order(customer, SHIPPING)
+
+    assert Order.objects.count() == 0
+
+
+def test_not_enough_stock_changes_no_stock(customer, gummies, chocolate):
+    # The gummies line is fine on its own; it still must not lose stock.
+    fill_cart(customer, (gummies, 1), (chocolate, 21))
+
+    with pytest.raises(OutOfStockError):
+        place_order(customer, SHIPPING)
+
+    gummies.refresh_from_db()
+    chocolate.refresh_from_db()
+    assert gummies.stock == 20
+    assert chocolate.stock == 20
+
+
+def test_not_enough_stock_leaves_the_cart_alone(customer, gummies, chocolate):
+    cart = fill_cart(customer, (gummies, 1), (chocolate, 21))
+
+    with pytest.raises(OutOfStockError):
+        place_order(customer, SHIPPING)
+
+    quantities = {item.candy: item.quantity for item in cart.items.all()}
+    assert quantities == {gummies: 1, chocolate: 21}
+
+
+def test_the_error_says_which_candy_is_short(customer, gummies, chocolate):
+    fill_cart(customer, (gummies, 1), (chocolate, 21))
+
+    with pytest.raises(OutOfStockError) as error:
+        place_order(customer, SHIPPING)
+
+    assert str(error.value) == "Not enough stock for: Test Chocolate (only 20 left)"
+    assert error.value.short == [(chocolate, 20)]
+    # The gummies line had enough, so it isn't listed.
+    assert gummies not in [candy for candy, _ in error.value.short]
+
+
+def test_the_error_lists_every_short_candy(customer, gummies, chocolate):
+    fill_cart(customer, (gummies, 25), (chocolate, 30))
+
+    with pytest.raises(OutOfStockError) as error:
+        place_order(customer, SHIPPING)
+
+    assert {candy for candy, _ in error.value.short} == {gummies, chocolate}
 
 
 def test_two_orders_get_different_numbers(customer, gummies):

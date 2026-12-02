@@ -10,6 +10,18 @@ from store.models import Candy
 from .models import Order, OrderItem
 
 
+class OutOfStockError(Exception):
+    """Raised when a cart asks for more of a candy than the store has."""
+
+    # I kept the list of short candies on the error so the checkout page can
+    # show them however it wants, and the message already reads well as-is.
+    def __init__(self, short):
+        # short is a list of (candy, how many are left) pairs.
+        self.short = short
+        names = ", ".join(f"{candy.name} (only {left} left)" for candy, left in short)
+        super().__init__(f"Not enough stock for: {names}")
+
+
 # I put this in a service function instead of a view because Michael S's
 # checkout (US-07 T3) needs to call it, and it's easier to test on its own.
 # shipping is a dict with the four shipping fields on Order: shipping_name,
@@ -23,6 +35,26 @@ def place_order(user, shipping):
     # I wrapped this in list() so the cart lines are read once, up front.
     # Otherwise the loop would read them lazily while the order is changing.
     items = list(cart.items.select_related("candy").order_by("candy__name"))
+
+    # I check every line's stock BEFORE saving anything, so a short candy
+    # means no order, no stock change, and the cart is left alone (#10).
+    # select_for_update locks these candy rows until the order is done, so
+    # another order can't take the last ones between this check and the
+    # stock update below.
+    stock = dict(
+        Candy.objects.select_for_update()
+        .filter(pk__in=[item.candy_id for item in items])
+        .values_list("pk", "stock")
+    )
+    # I collect every short candy instead of stopping at the first one, so
+    # the customer can fix their whole cart in one go.
+    short = [
+        (item.candy, stock[item.candy_id])
+        for item in items
+        if item.quantity > stock[item.candy_id]
+    ]
+    if short:
+        raise OutOfStockError(short)
 
     order = Order.objects.create(user=user, **shipping)
 
@@ -42,9 +74,7 @@ def place_order(user, shipping):
         # I lower the stock with F() so the database does the subtraction
         # itself. That way two orders at the same moment can't both read the
         # old stock and each write back their own number.
-        Candy.objects.filter(pk=item.candy.pk).update(
-            stock=F("stock") - item.quantity
-        )
+        Candy.objects.filter(pk=item.candy.pk).update(stock=F("stock") - item.quantity)
 
     # I save the total once at the end, after every line has been priced.
     order.total = total

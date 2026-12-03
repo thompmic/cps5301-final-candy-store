@@ -60,6 +60,18 @@ class Order(models.Model):
     def __str__(self):
         return f"Order {self.number}"
 
+    def advance(self):
+        """Move this order to its next status."""
+        next_status = {
+            self.Status.CREATED: self.Status.SHIPPED,
+            self.Status.SHIPPED: self.Status.DELIVERED,
+        }.get(self.status)
+        if next_status is None:
+            raise ValueError(f"Cannot advance an order with status {self.status!r}.")
+
+        self.status = next_status
+        self.save(update_fields=["status"])
+
 
 class OrderItem(models.Model):
     """One candy in an order: how many were bought and what they cost."""

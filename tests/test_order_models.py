@@ -39,6 +39,35 @@ def test_a_new_order_is_created(customer):
     assert order.get_status_display() == "Created"
 
 
+@pytest.mark.parametrize(
+    ("current_status", "next_status"),
+    [
+        (Order.Status.CREATED, Order.Status.SHIPPED),
+        (Order.Status.SHIPPED, Order.Status.DELIVERED),
+    ],
+)
+def test_advancing_an_order_moves_it_to_the_next_status(
+    customer, current_status, next_status
+):
+    order = make_order(customer, status=current_status)
+
+    order.advance()
+
+    assert order.status == next_status
+    order.refresh_from_db()
+    assert order.status == next_status
+
+
+def test_a_delivered_order_cannot_be_advanced(customer):
+    order = make_order(customer, status=Order.Status.DELIVERED)
+
+    with pytest.raises(ValueError, match="Cannot advance an order"):
+        order.advance()
+
+    order.refresh_from_db()
+    assert order.status == Order.Status.DELIVERED
+
+
 def test_an_order_number_looks_like_kc_and_eight_characters(customer):
     order = make_order(customer)
 

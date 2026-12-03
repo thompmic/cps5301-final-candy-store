@@ -42,11 +42,17 @@
   </tfoot>
 </table>
 
-<h2>Shipping address</h2>
 <form method="post" action="{% url 'checkout:checkout' %}" novalidate>
   {% csrf_token %}
+
+  <h2>Shipping address</h2>
   {{ form.as_p }}
-  <button type="submit">Continue to payment</button>
+
+  <h2>Payment</h2>
+  <p><small>Payments are simulated: no real money moves. Test card 4000 0000 0000 0002 is always declined.</small></p>
+  {{ payment_form.as_p }}
+
+  <button type="submit">Pay ${{ cart_total }} and place order</button>
 </form>
 
 <p><a href="{% url 'cart:detail' %}">Back to cart</a></p>

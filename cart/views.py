@@ -9,7 +9,7 @@ from store.models import Candy
 
 from .forms import AddToCartForm
 from .models import Cart, CartItem
-from .pricing import line_total
+from .summary import cart_summary
 
 
 # I used require_POST because adding to the cart changes data.
@@ -90,34 +90,6 @@ def remove_from_cart(request, item_id):
 # customer. This page is a GET, so coming back to it after logging in works.
 @login_required
 def cart_detail(request):
-    cart = Cart.objects.filter(user=request.user).first()
-    items = cart.items.select_related("candy").order_by("candy__name") if cart else []
-
-    lines = []
-    for item in items:
-        candy = item.candy
-        # I price each line with line_total from #21, so the bundle deal is
-        # applied in one place. The saving is what the deal took off.
-        total = line_total(candy, item.quantity)
-        lines.append(
-            {
-                # I added the item id so each line's Update and Remove forms
-                # know which cart line to post to (#23).
-                "item_id": item.pk,
-                "candy": candy,
-                "quantity": item.quantity,
-                "unit_price": candy.price,
-                "line_total": total,
-                "saving": candy.price * item.quantity - total,
-            }
-        )
-
-    return render(
-        request,
-        "cart/cart_detail.html",
-        {
-            "lines": lines,
-            "cart_total": sum(line["line_total"] for line in lines),
-            "total_saving": sum(line["saving"] for line in lines),
-        },
-    )
+    # The lines and totals now come from cart_summary, which the checkout
+    # page uses too (US-07), so both pages always agree.
+    return render(request, "cart/cart_detail.html", cart_summary(request.user))

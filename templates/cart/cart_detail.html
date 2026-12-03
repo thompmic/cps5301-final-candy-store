@@ -60,6 +60,7 @@
       </tr>
     </tfoot>
   </table>
+    <p><a href="{% url 'checkout:checkout' %}" class="checkout-button">Checkout</a></p>
 {% else %}
   {# I link back to the candies so an empty cart isn't a dead end. #}
   <p>Your cart is empty. <a href="{% url 'store:home' %}">Browse the candies</a>.</p>

@@ -16,6 +16,7 @@ def test_visitor_nav_shows_log_in_and_register(client):
     html = home_html(client)
     assert "Log in" in html
     assert "Register" in html
+    assert "Orders" not in html
     assert "Log out" not in html
     assert "Admin" not in html
 
@@ -26,6 +27,7 @@ def test_customer_nav_shows_name_and_log_out(client):
     html = home_html(client)
     assert "Hi, sam" in html
     assert "Log out" in html
+    assert f'href="{reverse("orders:list")}"' in html
     assert "Log in" not in html
     assert "Admin" not in html
 

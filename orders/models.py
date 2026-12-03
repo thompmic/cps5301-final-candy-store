@@ -42,6 +42,9 @@ class Order(models.Model):
     shipping_name = models.CharField(max_length=100)
     shipping_address = models.CharField(max_length=200)
     shipping_city = models.CharField(max_length=100)
+    # I added the state after seeing Michael S's checkout form (#28) asks for
+    # it. It's the 2-letter code (NJ, NY...), which his form already checks.
+    shipping_state = models.CharField(max_length=2)
     shipping_zip = models.CharField(max_length=10)
 
     # I store the total that was paid, so changing a candy's price later

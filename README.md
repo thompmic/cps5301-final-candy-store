@@ -1,4 +1,72 @@
-# Keanu's Candy Store
+# CPS-5301 Final Project: Keanu's Candy Store
+
+Kean University, CPS-5301 Advanced Software Engineering, Fall 2026.
+
+> **Work in progress.** This is a snapshot of the team's `main` branch from
+> December 3, 2026. The final presentation is December 15.
+
+## What this project is
+
+An online store for Keanu's Candy, built in **Python with Django** by a team of
+four over two Scrum sprints. Customers can register, browse candies, fill a
+cart, check out with a simulated payment, and see their orders. Staff can
+manage the inventory.
+
+## Why it was built this way
+
+- **Scrum:** we had user stories with acceptance criteria, two sprints, a task
+  board, and a meeting note in the wiki after every team meeting. I was the
+  team's **Scrum Master**.
+- **Every change goes through review:** one task, one branch
+  (`feature/<user>-<issue>`), one merge request, reviewed and approved by a
+  teammate before merging.
+- **CI on every push:** `ruff format --check`, `manage.py check`,
+  `makemigrations --check`, and the full `pytest` suite (about 200 tests).
+- **Design patterns where they solve a real problem:**
+  - **Decorator** for cart pricing: a `BundleDeal` wraps a line price and
+    takes off one unit for every three bundle candies.
+  - **Strategy** for payment methods at checkout.
+  - **Observer** (planned for Sprint 2) for notifying customers when an
+    order's status changes.
+
+## My part
+
+- **US-02 and US-03, the shopping cart:**
+  - the `Cart` and `CartItem` models, with a test that a candy in a cart
+    can't be deleted;
+  - the add-to-cart form with stock checks;
+  - the `Cart (n)` count in the navigation;
+  - the cart page with line totals and the cart total;
+  - updating and removing cart lines (only by the cart's owner);
+  - the **Decorator** pricing in `cart/pricing.py`.
+- **US-06, placing an order:**
+  - the `Order` and `OrderItem` models;
+  - `place_order` in `orders/services.py`, which turns the cart into an order
+    in one transaction, keeps the prices paid, reduces stock, empties the cart,
+    and refuses an empty cart or a quantity that's out of stock.
+- **Fixed a login redirect bug** so that signing in from "Add to cart" goes
+  back to the candy page instead of an error page.
+- **Scrum Master:**
+  - set up the milestones and the wiki;
+  - wrote team guides and the demo script;
+  - checked that issues and merge requests followed the rules;
+  - reviewed teammates' merge requests with line comments.
+
+## What I learned
+
+- **A clean merge can still break the code.** Git merged two branches with no
+  conflict, but one had removed an import the other still used, and 52 tests
+  failed. Running the tests after every merge caught it before it was pushed.
+  The same thing happens with Django migrations: two branches can each add a
+  different `0003` migration, and they only clash after both are merged.
+- How to keep a four-person team moving: small tasks, clear reviewers, dates,
+  and meeting notes.
+
+The issues, merge requests, reviews and wiki live on the course's GitLab.
+
+---
+
+## Original course README
 
 The starter code for the CPS-5301 final project: the online store for Keanu's Candy, in
 Python with Django. The starter has the catalog and the login; your team builds the rest.

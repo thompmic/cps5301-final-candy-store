@@ -229,3 +229,23 @@ def test_an_empty_cart_page_has_no_checkout_link(logged_in):
     response = logged_in.get(reverse("cart:detail"))
 
     assert URL not in response.content.decode()
+
+
+# --- review follow-up (Michael L, !21) ---
+def test_each_customer_sees_only_their_own_cart(client, customer, gummies, chocolate):
+    other = get_user_model().objects.create_user(
+        username="neo", password="candy-pass-123"
+    )
+    fill_cart(customer, (gummies, 1))
+    fill_cart(other, (chocolate, 3))
+
+    client.force_login(customer)
+    mine = client.get(URL)
+    client.force_login(other)
+    theirs = client.get(URL)
+
+    assert [line["candy"] for line in mine.context["lines"]] == [gummies]
+    assert mine.context["cart_total"] == Decimal("2.00")
+    # 3 chocolate bars cost the price of 2 (3.00) with the bundle deal.
+    assert [line["candy"] for line in theirs.context["lines"]] == [chocolate]
+    assert theirs.context["cart_total"] == Decimal("3.00")

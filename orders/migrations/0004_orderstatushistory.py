@@ -20,7 +20,7 @@ def create_existing_order_status_history(apps, schema_editor):
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("orders", "0002_orderitem"),
+        ("orders", "0003_order_shipping_state"),
     ]
 
     operations = [

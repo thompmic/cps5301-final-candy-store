@@ -56,6 +56,10 @@ def test_advancing_an_order_moves_it_to_the_next_status(
     assert order.status == next_status
     order.refresh_from_db()
     assert order.status == next_status
+    assert list(order.status_history.values_list("status", flat=True)) == [
+        current_status,
+        next_status,
+    ]
 
 
 def test_a_delivered_order_cannot_be_advanced(customer):

@@ -3,7 +3,6 @@ from django.contrib.auth import get_user_model
 from django.core import mail
 
 from orders.models import Order
-from orders.observers import EmailCustomer
 
 pytestmark = pytest.mark.django_db
 
@@ -21,9 +20,10 @@ def customer():
     )
 
 
-def make_order(user):
+def make_order(user, status=Order.Status.CREATED):
     return Order.objects.create(
         user=user,
+        status=status,
         shipping_name="Customer",
         shipping_address="1 Main St",
         shipping_city="Union",
@@ -39,12 +39,13 @@ def make_order(user):
         (Order.Status.SHIPPED, Order.Status.DELIVERED),
     ],
 )
-def test_email_customer_notifies_for_each_status_transition(
+def test_advancing_notifies_customer_and_records_each_status_transition(
     customer, old_status, new_status
 ):
-    order = make_order(customer)
+    order = make_order(customer, status=old_status)
+    assert mail.outbox == []
 
-    EmailCustomer().status_changed(order, old_status, new_status)
+    order.advance()
 
     assert len(mail.outbox) == 1
     message = mail.outbox[0]
@@ -52,14 +53,32 @@ def test_email_customer_notifies_for_each_status_transition(
     assert order.number in message.subject
     assert Order.Status(old_status).label in message.body
     assert Order.Status(new_status).label in message.body
+    assert list(order.status_history.values_list("status", flat=True)) == [
+        old_status,
+        new_status,
+    ]
 
 
 def test_email_customer_skips_customer_without_email(customer):
     customer.email = ""
     customer.save(update_fields=["email"])
 
-    EmailCustomer().status_changed(
-        make_order(customer), Order.Status.CREATED, Order.Status.SHIPPED
-    )
+    order = make_order(customer)
+    order.advance()
 
     assert mail.outbox == []
+    assert list(order.status_history.values_list("status", flat=True)) == [
+        Order.Status.CREATED,
+        Order.Status.SHIPPED,
+    ]
+
+
+def test_delivered_order_cannot_notify_or_add_history(customer):
+    order = make_order(customer, status=Order.Status.DELIVERED)
+    history_before = list(order.status_history.values_list("status", flat=True))
+
+    with pytest.raises(ValueError, match="Cannot advance an order"):
+        order.advance()
+
+    assert mail.outbox == []
+    assert list(order.status_history.values_list("status", flat=True)) == history_before

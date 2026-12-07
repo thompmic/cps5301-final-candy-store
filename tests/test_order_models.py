@@ -83,10 +83,9 @@ def test_a_new_order_gets_an_initial_status_history_entry(customer):
     assert history[0].get_status_display() == "Created"
 
 
-def test_saving_a_status_change_appends_to_order_history(customer):
+def test_advancing_an_order_records_history_without_logging_unrelated_saves(customer):
     order = make_order(customer)
-    order.status = Order.Status.SHIPPED
-    order.save()
+    order.advance()
 
     assert list(order.status_history.values_list("status", flat=True)) == [
         Order.Status.CREATED,

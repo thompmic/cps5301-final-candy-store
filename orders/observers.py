@@ -3,7 +3,7 @@ from abc import ABC, abstractmethod
 from django.conf import settings
 from django.core.mail import send_mail
 
-from .models import Order
+from .models import Order, OrderStatusHistory
 
 
 class OrderObserver(ABC):
@@ -27,3 +27,13 @@ class EmailCustomer(OrderObserver):
             recipient_list=[order.user.email],
             fail_silently=False,
         )
+
+
+class RecordStatusChange(OrderObserver):
+    def status_changed(self, order, old_status, new_status):
+        OrderStatusHistory.objects.create(order=order, status=new_status)
+
+
+def notify_order_status_changed(order, old_status, new_status):
+    for observer in (RecordStatusChange(), EmailCustomer()):
+        observer.status_changed(order, old_status, new_status)

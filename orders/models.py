@@ -59,23 +59,10 @@ class Order(models.Model):
         ordering = ["-created_at", "-id"]
 
     def save(self, *args, **kwargs):
-        update_fields = kwargs.get("update_fields")
-        status_will_be_saved = update_fields is None or "status" in update_fields
-
+        is_new = self._state.adding
         with transaction.atomic():
-            previous_status = None
-            if not self._state.adding and status_will_be_saved:
-                previous_status = (
-                    type(self)
-                    .objects.filter(pk=self.pk)
-                    .values_list("status", flat=True)
-                    .first()
-                )
-
-            is_new = self._state.adding
             super().save(*args, **kwargs)
-
-            if is_new or (status_will_be_saved and previous_status != self.status):
+            if is_new:
                 OrderStatusHistory.objects.create(order=self, status=self.status)
 
     def __str__(self):
@@ -90,8 +77,15 @@ class Order(models.Model):
         if next_status is None:
             raise ValueError(f"Cannot advance an order with status {self.status!r}.")
 
+        old_status = self.status
         self.status = next_status
         self.save(update_fields=["status"])
+        self.notify(old_status, next_status)
+
+    def notify(self, old_status, new_status):
+        from .observers import notify_order_status_changed
+
+        notify_order_status_changed(self, old_status, new_status)
 
 
 class OrderStatusHistory(models.Model):

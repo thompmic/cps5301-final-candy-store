@@ -81,6 +81,18 @@ class Order(models.Model):
     def __str__(self):
         return f"Order {self.number}"
 
+    def advance(self):
+        """Move this order to its next status."""
+        next_status = {
+            self.Status.CREATED: self.Status.SHIPPED,
+            self.Status.SHIPPED: self.Status.DELIVERED,
+        }.get(self.status)
+        if next_status is None:
+            raise ValueError(f"Cannot advance an order with status {self.status!r}.")
+
+        self.status = next_status
+        self.save(update_fields=["status"])
+
 
 class OrderStatusHistory(models.Model):
     """A timestamped record of an order status."""

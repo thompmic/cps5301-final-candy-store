@@ -6,7 +6,7 @@ from django.contrib.auth import get_user_model
 from django.db import IntegrityError
 from django.db.models import ProtectedError
 
-from orders.models import Order, OrderItem
+from orders.models import Order, OrderItem, OrderStatusHistory
 from store.models import Candy
 
 pytestmark = pytest.mark.django_db
@@ -66,6 +66,33 @@ def test_a_delivered_order_cannot_be_advanced(customer):
 
     order.refresh_from_db()
     assert order.status == Order.Status.DELIVERED
+
+
+def test_a_new_order_gets_an_initial_status_history_entry(customer):
+    order = make_order(customer)
+
+    history = list(order.status_history.all())
+
+    assert len(history) == 1
+    assert isinstance(history[0], OrderStatusHistory)
+    assert history[0].status == Order.Status.CREATED
+    assert history[0].get_status_display() == "Created"
+
+
+def test_saving_a_status_change_appends_to_order_history(customer):
+    order = make_order(customer)
+    order.status = Order.Status.SHIPPED
+    order.save()
+
+    assert list(order.status_history.values_list("status", flat=True)) == [
+        Order.Status.CREATED,
+        Order.Status.SHIPPED,
+    ]
+
+    order.shipping_city = "New York"
+    order.save(update_fields=["shipping_city"])
+
+    assert order.status_history.count() == 2
 
 
 def test_an_order_number_looks_like_kc_and_eight_characters(customer):

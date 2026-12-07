@@ -19,7 +19,7 @@
     <tbody>
       {% for order in orders %}
       <tr>
-        <td>{{ order.number }}</td>
+        <td><a href="{% url 'orders:detail' order.number %}">{{ order.number }}</a></td>
         <td>{{ order.created_at|date:"M j, Y" }}</td>
         <td>{{ order.get_status_display }}</td>
         <td>

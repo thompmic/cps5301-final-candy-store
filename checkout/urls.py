@@ -6,4 +6,5 @@ app_name = "checkout"
 
 urlpatterns = [
     path("", views.checkout, name="checkout"),
+    path("done/<str:number>/", views.confirmation, name="confirmation"),
 ]

@@ -1,7 +1,8 @@
 import uuid
 
 from django.conf import settings
-from django.db import models
+from django.db import models, transaction
+from django.utils import timezone
 
 
 def new_order_number():
@@ -57,6 +58,26 @@ class Order(models.Model):
         # I added -id as a tiebreaker for two orders placed in the same instant.
         ordering = ["-created_at", "-id"]
 
+    def save(self, *args, **kwargs):
+        update_fields = kwargs.get("update_fields")
+        status_will_be_saved = update_fields is None or "status" in update_fields
+
+        with transaction.atomic():
+            previous_status = None
+            if not self._state.adding and status_will_be_saved:
+                previous_status = (
+                    type(self)
+                    .objects.filter(pk=self.pk)
+                    .values_list("status", flat=True)
+                    .first()
+                )
+
+            is_new = self._state.adding
+            super().save(*args, **kwargs)
+
+            if is_new or (status_will_be_saved and previous_status != self.status):
+                OrderStatusHistory.objects.create(order=self, status=self.status)
+
     def __str__(self):
         return f"Order {self.number}"
 
@@ -71,6 +92,22 @@ class Order(models.Model):
 
         self.status = next_status
         self.save(update_fields=["status"])
+
+
+class OrderStatusHistory(models.Model):
+    """A timestamped record of an order status."""
+
+    order = models.ForeignKey(
+        Order, on_delete=models.CASCADE, related_name="status_history"
+    )
+    status = models.CharField(max_length=10, choices=Order.Status.choices)
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+
+    def __str__(self):
+        return f"{self.order.number}: {self.get_status_display()}"
 
 
 class OrderItem(models.Model):

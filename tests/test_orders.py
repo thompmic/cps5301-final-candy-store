@@ -25,6 +25,7 @@ def make_order(user):
         shipping_name="Keanu Reeves",
         shipping_address="1000 Morris Ave",
         shipping_city="Union",
+        shipping_state="NJ",
         shipping_zip="07083",
         total=Decimal("12.50"),
     )
@@ -92,8 +93,8 @@ def test_a_customer_can_view_their_order_details(client, customer):
     assert order.number in response.text
     assert "Keanu Reeves" in response.text
     assert "1000 Morris Ave" in response.text
-    assert "Union" in response.text
-    assert "07083" in response.text
+    # I check the whole city line so a missing state fails the test (#38).
+    assert "Union, NJ 07083" in response.text
     assert "3 x Test Gummy Worms" in response.text
     assert "$5.00" in response.text
     assert "$12.50" in response.text

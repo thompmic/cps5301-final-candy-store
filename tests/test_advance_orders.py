@@ -88,6 +88,26 @@ def test_old_order_does_not_advance_when_current_status_is_recent(customer):
     assert order.status == Order.Status.CREATED
 
 
+def test_uses_latest_entry_when_order_has_multiple_status_history_entries(customer):
+    now = timezone.now()
+    order = make_order(customer)
+    order.advance()
+    order.status_history.filter(status=Order.Status.CREATED).update(
+        created_at=now - timedelta(days=1)
+    )
+    order.status_history.filter(status=Order.Status.SHIPPED).update(
+        created_at=now - timedelta(minutes=9)
+    )
+
+    with patch(
+        "orders.management.commands.advance_orders.timezone.now", return_value=now
+    ):
+        call_command("advance_orders", minutes=10)
+
+    order.refresh_from_db()
+    assert order.status == Order.Status.SHIPPED
+
+
 def test_zero_minutes_advances_an_order_once(customer):
     order = make_order(customer)
 

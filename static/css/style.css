@@ -378,7 +378,9 @@ a {
   font-weight: 600;
 }
 
-.form input:not([type="checkbox"]),
+/* I left radio buttons out of the full-width rule so the checkout's
+   Card / Gift card choice keeps normal radio buttons (#38). */
+.form input:not([type="checkbox"]):not([type="radio"]),
 .form select,
 .form textarea {
   width: 100%;
@@ -390,7 +392,8 @@ a {
   background: #fff;
 }
 
-.form input[type="checkbox"] {
+.form input[type="checkbox"],
+.form input[type="radio"] {
   width: auto;
   margin: 2px 6px 0 0;
   accent-color: var(--accent);

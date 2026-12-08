@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 import pytest
 from django.contrib.auth import get_user_model
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 from django.utils import timezone
 
 from orders.models import Order, OrderStatusHistory
@@ -53,3 +53,80 @@ def test_command_advances_old_orders_one_step_and_skips_delivered(customer):
     assert shipped.status == Order.Status.DELIVERED
     assert delivered.status == Order.Status.DELIVERED
     assert "Advanced 2 order(s)." in output.getvalue()
+
+
+def test_order_at_age_cutoff_is_not_yet_eligible(customer):
+    now = timezone.now()
+    order = make_order(customer)
+    OrderStatusHistory.objects.filter(order=order).update(
+        created_at=now - timedelta(minutes=10)
+    )
+
+    with patch(
+        "orders.management.commands.advance_orders.timezone.now", return_value=now
+    ):
+        call_command("advance_orders", minutes=10)
+
+    order.refresh_from_db()
+    assert order.status == Order.Status.CREATED
+
+
+def test_old_order_does_not_advance_when_current_status_is_recent(customer):
+    now = timezone.now()
+    order = make_order(customer)
+    Order.objects.filter(pk=order.pk).update(created_at=now - timedelta(days=1))
+    OrderStatusHistory.objects.filter(order=order).update(
+        created_at=now - timedelta(minutes=9)
+    )
+
+    with patch(
+        "orders.management.commands.advance_orders.timezone.now", return_value=now
+    ):
+        call_command("advance_orders", minutes=10)
+
+    order.refresh_from_db()
+    assert order.status == Order.Status.CREATED
+
+
+def test_zero_minutes_advances_an_order_once(customer):
+    order = make_order(customer)
+
+    call_command("advance_orders", minutes=0)
+
+    order.refresh_from_db()
+    assert order.status == Order.Status.SHIPPED
+
+
+def test_each_invocation_advances_at_most_one_status(customer):
+    now = timezone.now()
+    order = make_order(customer)
+    OrderStatusHistory.objects.filter(order=order).update(
+        created_at=now - timedelta(minutes=6)
+    )
+
+    with patch(
+        "orders.management.commands.advance_orders.timezone.now", return_value=now
+    ):
+        call_command("advance_orders", minutes=5)
+
+    order.refresh_from_db()
+    assert order.status == Order.Status.SHIPPED
+
+    later = now + timedelta(minutes=6)
+    with patch(
+        "orders.management.commands.advance_orders.timezone.now", return_value=later
+    ):
+        call_command("advance_orders", minutes=5)
+
+    order.refresh_from_db()
+    assert order.status == Order.Status.DELIVERED
+    assert list(order.status_history.values_list("status", flat=True)) == [
+        Order.Status.CREATED,
+        Order.Status.SHIPPED,
+        Order.Status.DELIVERED,
+    ]
+
+
+def test_negative_minutes_are_rejected():
+    with pytest.raises(CommandError, match="zero or greater"):
+        call_command("advance_orders", minutes=-1)

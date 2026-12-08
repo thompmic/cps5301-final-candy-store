@@ -68,6 +68,7 @@ class Order(models.Model):
     def __str__(self):
         return f"Order {self.number}"
 
+    @transaction.atomic
     def advance(self):
         """Move this order to its next status."""
         next_status = {

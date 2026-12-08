@@ -2,6 +2,7 @@ from abc import ABC, abstractmethod
 
 from django.conf import settings
 from django.core.mail import send_mail
+from django.db import transaction
 
 from .models import Order, OrderStatusHistory
 
@@ -16,16 +17,19 @@ class EmailCustomer(OrderObserver):
         if not order.user.email:
             return
 
-        send_mail(
-            subject=f"Order {order.number} status update",
-            message=(
-                f"Your order {order.number} changed from "
-                f"{Order.Status(old_status).label} to "
-                f"{Order.Status(new_status).label}."
+        transaction.on_commit(
+            lambda: send_mail(
+                subject=f"Order {order.number} status update",
+                message=(
+                    f"Your order {order.number} changed from "
+                    f"{Order.Status(old_status).label} to "
+                    f"{Order.Status(new_status).label}."
+                ),
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                recipient_list=[order.user.email],
+                fail_silently=False,
             ),
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[order.user.email],
-            fail_silently=False,
+            robust=True,
         )
 
 

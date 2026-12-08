@@ -90,8 +90,12 @@ a {
   text-decoration: underline;
 }
 
+/* I gave the small buttons white text because the global link color made
+   the staff Edit button green on green (#38). */
 .btn-small {
   background: var(--accent);
+  color: #fff;
+  text-decoration: none;
   padding: 4px 10px;
   border-radius: 4px;
 }

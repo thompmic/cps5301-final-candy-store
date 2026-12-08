@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
@@ -33,7 +34,9 @@ def candy_add(request):
     if request.method == "POST":
         form = CandyForm(request.POST)
         if form.is_valid():
-            form.save()
+            candy = form.save()
+            # I added a message so staff can see the new candy was saved (#38).
+            messages.success(request, f"Added {candy.name}.")
             return redirect("store:home")
     else:
         form = CandyForm()
@@ -50,6 +53,8 @@ def candy_edit(request, pk):
         form = CandyForm(request.POST, instance=candy)
         if form.is_valid():
             form.save()
+            # Same idea for edits, so staff know the change went through (#38).
+            messages.success(request, f"Saved changes to {candy.name}.")
             return redirect("store:candy_detail", pk=candy.pk)
     else:
         form = CandyForm(instance=candy)

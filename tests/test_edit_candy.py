@@ -75,6 +75,12 @@ class EditCandyTests(TestCase):
         catalog = self.client.get(reverse("store:home"))
         self.assertContains(catalog, "Test Taffy Deluxe")
 
+    def test_staff_see_a_message_after_saving(self):
+        # I check the candy page shows a message so staff know the edit saved.
+        self.login_staff()
+        resp = self.client.post(self.url, self.changes, follow=True)
+        self.assertContains(resp, "Saved changes to Test Taffy Deluxe.")
+
     def test_can_save_without_changing_the_name(self):
         self.login_staff()
         data = {**self.changes, "name": "Test Taffy"}

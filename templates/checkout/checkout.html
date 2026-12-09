@@ -42,7 +42,8 @@
   </tfoot>
 </table>
 
-<form method="post" action="{% url 'checkout:checkout' %}" novalidate>
+{# I added the shared form classes so checkout looks like the other forms. #}
+<form method="post" action="{% url 'checkout:checkout' %}" class="form form-wide" novalidate>
   {% csrf_token %}
 
   <h2>Shipping address</h2>

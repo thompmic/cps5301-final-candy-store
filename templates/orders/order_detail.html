@@ -13,7 +13,8 @@
   <address>
     {{ order.shipping_name }}<br>
     {{ order.shipping_address }}<br>
-    {{ order.shipping_city }}, {{ order.shipping_zip }}
+    {# I added the state so this matches the confirmation page. #}
+    {{ order.shipping_city }}, {{ order.shipping_state }} {{ order.shipping_zip }}
   </address>
 </section>
 

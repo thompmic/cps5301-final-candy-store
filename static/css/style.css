@@ -129,6 +129,70 @@ a {
   border-color: var(--accent);
 }
 
+.cart-sugar-sprinkles {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cart-sugar-sprinkles::before,
+.cart-sugar-sprinkles::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background:
+    radial-gradient(ellipse 2px 6px at 8% 18%, #e94b83 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 18% 63%, #ffc83d 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 25% 34%, #38a7d6 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 34% 78%, #54b77b 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 42% 16%, #a65ad1 99%, transparent 100%),
+    radial-gradient(ellipse 6px 2px at 49% 53%, #ff8b38 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 57% 29%, #ed5c55 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 66% 75%, #47b8a4 99%, transparent 100%),
+    radial-gradient(ellipse 6px 2px at 74% 43%, #e94b83 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 83% 19%, #ffc83d 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 92% 61%, #38a7d6 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 97% 31%, #54b77b 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 13% 88%, #a65ad1 99%, transparent 100%),
+    radial-gradient(ellipse 6px 2px at 37% 47%, #47b8a4 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 69% 12%, #ff8b38 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 87% 86%, #ed5c55 99%, transparent 100%);
+  opacity: 0;
+  animation: sugar-sprinkle-burst 1.8s ease-out both;
+}
+
+.cart-sugar-sprinkles::after {
+  background:
+    radial-gradient(ellipse 2px 6px at 5% 48%, #ffc83d 99%, transparent 100%),
+    radial-gradient(ellipse 6px 2px at 16% 25%, #38a7d6 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 22% 82%, #54b77b 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 31% 12%, #a65ad1 99%, transparent 100%),
+    radial-gradient(ellipse 6px 2px at 40% 67%, #e94b83 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 52% 38%, #ed5c55 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 61% 88%, #ffc83d 99%, transparent 100%),
+    radial-gradient(ellipse 6px 2px at 70% 22%, #38a7d6 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 79% 59%, #54b77b 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 89% 33%, #a65ad1 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 96% 76%, #e94b83 99%, transparent 100%);
+  animation-delay: 0.12s;
+}
+
+@keyframes sugar-sprinkle-burst {
+  0% {
+    opacity: 0;
+    transform: translateY(-26px) rotate(-2deg);
+  }
+  20% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(55px) rotate(3deg);
+  }
+}
+
 .msg-error {
   background: #fdecec;
   border-color: #b42318;
@@ -345,6 +409,9 @@ a {
     animation: none;
   }
 
+  .cart-sugar-sprinkles {
+    display: none;
+  }
 
   .detail-art {
     animation: none;

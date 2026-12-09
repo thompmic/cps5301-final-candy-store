@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160">
+  <defs>
+    <path id="belt-shape" d="M39 59c22-20 45-18 65-2s39 19 58 2 34-19 48-7l-4 24c-16-9-28 0-44 14s-37 12-57-2-41-17-64 4z"/>
+    <clipPath id="belt-clip">
+      <use href="#belt-shape"/>
+    </clipPath>
+  </defs>
+  <use href="#belt-shape" fill="#d94e74" stroke="#a33757" stroke-width="4" stroke-linejoin="round"/>
+  <g clip-path="url(#belt-clip)" fill="none" stroke-linecap="round" stroke-width="8">
+    <path d="M31 55c25-20 50-16 72 1s39 21 62 1 36-19 54-5" stroke="#ffd34e"/>
+    <path d="M29 66c25-20 50-16 72 1s39 21 62 1 36-19 54-5" stroke="#71b879"/>
+    <path d="M28 77c25-20 50-16 72 1s39 21 62 1 36-19 54-5" stroke="#68b5d8"/>
+    <path d="M27 88c25-20 50-16 72 1s39 21 62 1 36-19 54-5" stroke="#f6a5ca"/>
+  </g>
+  <g fill="#fff6dc">
+    <circle cx="54" cy="59" r="2.2"/><circle cx="72" cy="66" r="2"/><circle cx="91" cy="69" r="2.2"/>
+    <circle cx="112" cy="76" r="2"/><circle cx="134" cy="81" r="2.2"/><circle cx="155" cy="77" r="2"/>
+    <circle cx="176" cy="66" r="2.2"/><circle cx="194" cy="62" r="2"/><circle cx="68" cy="84" r="2.2"/>
+    <circle cx="103" cy="90" r="2"/><circle cx="143" cy="96" r="2.2"/><circle cx="183" cy="85" r="2"/>
+  </g>
+</svg>

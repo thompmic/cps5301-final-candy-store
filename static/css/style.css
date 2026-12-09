@@ -129,6 +129,70 @@ a {
   border-color: var(--accent);
 }
 
+.cart-sugar-sprinkles {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cart-sugar-sprinkles::before,
+.cart-sugar-sprinkles::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background:
+    radial-gradient(ellipse 2px 6px at 8% 18%, #e94b83 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 18% 63%, #ffc83d 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 25% 34%, #38a7d6 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 34% 78%, #54b77b 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 42% 16%, #a65ad1 99%, transparent 100%),
+    radial-gradient(ellipse 6px 2px at 49% 53%, #ff8b38 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 57% 29%, #ed5c55 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 66% 75%, #47b8a4 99%, transparent 100%),
+    radial-gradient(ellipse 6px 2px at 74% 43%, #e94b83 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 83% 19%, #ffc83d 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 92% 61%, #38a7d6 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 97% 31%, #54b77b 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 13% 88%, #a65ad1 99%, transparent 100%),
+    radial-gradient(ellipse 6px 2px at 37% 47%, #47b8a4 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 69% 12%, #ff8b38 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 87% 86%, #ed5c55 99%, transparent 100%);
+  opacity: 0;
+  animation: sugar-sprinkle-burst 1.8s ease-out both;
+}
+
+.cart-sugar-sprinkles::after {
+  background:
+    radial-gradient(ellipse 2px 6px at 5% 48%, #ffc83d 99%, transparent 100%),
+    radial-gradient(ellipse 6px 2px at 16% 25%, #38a7d6 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 22% 82%, #54b77b 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 31% 12%, #a65ad1 99%, transparent 100%),
+    radial-gradient(ellipse 6px 2px at 40% 67%, #e94b83 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 52% 38%, #ed5c55 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 61% 88%, #ffc83d 99%, transparent 100%),
+    radial-gradient(ellipse 6px 2px at 70% 22%, #38a7d6 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 79% 59%, #54b77b 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 89% 33%, #a65ad1 99%, transparent 100%),
+    radial-gradient(ellipse 2px 6px at 96% 76%, #e94b83 99%, transparent 100%);
+  animation-delay: 0.12s;
+}
+
+@keyframes sugar-sprinkle-burst {
+  0% {
+    opacity: 0;
+    transform: translateY(-26px) rotate(-2deg);
+  }
+  20% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(55px) rotate(3deg);
+  }
+}
+
 .msg-error {
   background: #fdecec;
   border-color: #b42318;
@@ -232,13 +296,139 @@ a {
   min-height: 150px;
   box-shadow: 0 3px 10px rgba(15, 37, 64, 0.06);
   transition:
+    transform 0.18s ease,
     border-color 0.15s ease,
     box-shadow 0.15s ease;
 }
 
-.card:hover {
+.card:hover,
+.card:focus-within {
   border-color: #b8c4d6;
   box-shadow: 0 6px 16px rgba(15, 37, 64, 0.12);
+}
+
+.candy-card:hover,
+.candy-card:focus-within {
+  transform: translateY(-4px);
+}
+
+.candy-art-frame {
+  position: relative;
+  display: grid;
+  aspect-ratio: 3 / 2;
+  margin: 0 0 14px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #fff8f1;
+}
+
+.candy-art-frame::before {
+  position: absolute;
+  z-index: 2;
+  top: -25%;
+  left: -40%;
+  width: 30%;
+  height: 150%;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.7) 50%,
+    transparent 80%
+  );
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transform: skewX(-20deg);
+}
+
+.candy-art-frame::after {
+  position: absolute;
+  bottom: 14px;
+  left: 25%;
+  width: 50%;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(15, 37, 64, 0.18);
+  content: "";
+  filter: blur(5px);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+.candy-art {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 0.18s ease;
+}
+
+.candy-card:hover .candy-art,
+.candy-card:focus-within .candy-art {
+  transform: translateY(-5px) rotate(-1deg);
+}
+
+.candy-card:hover .candy-art-frame::before,
+.candy-card:focus-within .candy-art-frame::before {
+  animation: candy-art-glint 0.7s ease-out;
+}
+
+@keyframes candy-art-glint {
+  0% {
+    opacity: 0;
+    transform: translateX(0) skewX(-20deg);
+  }
+  25% {
+    opacity: 0.65;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(480%) skewX(-20deg);
+  }
+}
+
+.candy-card:hover .candy-art-frame::after,
+.candy-card:focus-within .candy-art-frame::after {
+  opacity: 0.7;
+  transform: translateX(5px) scaleX(0.8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .candy-art,
+  .candy-art-frame::before,
+  .candy-art-frame::after {
+    transition: none;
+  }
+
+  .candy-card:hover .candy-art-frame::before,
+  .candy-card:focus-within .candy-art-frame::before {
+    animation: none;
+  }
+
+  .cart-sugar-sprinkles {
+    display: none;
+  }
+
+  .detail-art {
+    animation: none;
+  }
+
+  .detail::before,
+  .detail::after {
+    animation: none;
+    opacity: 0.025;
+  }
+
+  .candy-card:hover,
+  .candy-card:focus-within,
+  .candy-card:hover .candy-art,
+  .candy-card:focus-within .candy-art {
+    transform: none;
+  }
 }
 
 .card-heading,
@@ -266,11 +456,92 @@ a {
 }
 
 .detail {
-  max-width: 680px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  max-width: 900px;
   padding: 20px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--card);
+}
+
+.detail::before,
+.detail::after {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background:
+    radial-gradient(circle at 94% 91%, var(--candy-accent) 0 20px, transparent 21px),
+    radial-gradient(circle at 86% 83%, var(--candy-accent) 0 13px, transparent 14px),
+    radial-gradient(circle at 98% 77%, var(--candy-accent) 0 9px, transparent 10px),
+    radial-gradient(circle at 80% 95%, var(--candy-accent) 0 16px, transparent 17px);
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  animation: candy-bubble-drift 8s ease-in-out infinite;
+}
+
+.detail::after {
+  background:
+    radial-gradient(circle at 97% 94%, var(--candy-accent) 0 12px, transparent 13px),
+    radial-gradient(circle at 88% 89%, var(--candy-accent) 0 8px, transparent 9px),
+    radial-gradient(circle at 92% 79%, var(--candy-accent) 0 6px, transparent 7px);
+  animation-delay: -4s;
+}
+
+@keyframes candy-bubble-drift {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  16% {
+    opacity: 0.04;
+  }
+  72% {
+    opacity: 0.025;
+    transform: translate(-72%, -72%);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-80%, -80%);
+  }
+}
+
+.detail-layout {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+}
+
+.detail-art-frame {
+  margin: 0;
+  background: #fff8f1;
+}
+
+.detail-art {
+  max-height: 320px;
+  animation: detail-art-float 3s ease-in-out infinite;
+}
+
+@keyframes detail-art-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@media (max-width: 680px) {
+  .detail-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
 }
 
 .not-found {

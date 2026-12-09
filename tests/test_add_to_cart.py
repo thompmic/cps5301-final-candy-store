@@ -86,10 +86,10 @@ def test_a_bad_quantity_is_rejected_and_the_cart_does_not_change(
 
 def test_more_than_the_stock_is_rejected_with_a_message(logged_in, brittle):
     response = add(logged_in, brittle, 41)
-
     assert CartItem.objects.count() == 0
     page = logged_in.get(response.url)
     assert "Only 40 Peanut Brittle in stock." in page.text
+    assert "msg-cart-added" not in page.text
 
 
 def test_the_stock_check_counts_what_is_already_in_the_cart(logged_in, brittle):
@@ -125,3 +125,5 @@ def test_adding_from_the_page_shows_a_confirmation(logged_in, brittle):
     page = logged_in.get(response.url)
 
     assert "Added 2 x Peanut Brittle to your cart." in page.text
+    assert "msg-cart-added" in page.text
+    assert "cart-sugar-sprinkles" in page.text

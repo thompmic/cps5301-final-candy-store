@@ -36,7 +36,11 @@ def add_to_cart(request, candy_id):
             item.save()
         else:
             CartItem.objects.create(cart=cart, candy=candy, quantity=quantity)
-        messages.success(request, f"Added {quantity} x {candy.name} to your cart.")
+        messages.success(
+            request,
+            f"Added {quantity} x {candy.name} to your cart.",
+            extra_tags="cart-added",
+        )
     else:
         for error in form.errors["quantity"]:
             messages.error(request, error)

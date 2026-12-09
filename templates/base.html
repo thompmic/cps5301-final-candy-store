@@ -41,7 +41,12 @@
   {% if messages %}
     <ul class="messages" role="status" aria-live="polite" aria-atomic="true">
       {% for message in messages %}
-        <li class="msg msg-{{ message.tags }}">{{ message }}</li>
+        <li class="msg msg-{{ message.level_tag }}{% if 'cart-added' in message.tags %} msg-cart-added{% endif %}">
+          {{ message }}
+          {% if 'cart-added' in message.tags %}
+            <span class="cart-sugar-sprinkles" aria-hidden="true"></span>
+          {% endif %}
+        </li>
       {% endfor %}
     </ul>
   {% endif %}

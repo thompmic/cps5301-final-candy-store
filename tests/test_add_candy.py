@@ -54,7 +54,7 @@ class AddCandyTests(TestCase):
         self.assertContains(catalog, "Sour Worms")
 
     def test_staff_see_a_message_after_adding(self):
-        # I check the page staff land on so they know the candy was saved (#38).
+        # I check the page staff land on so they know the candy was saved.
         self.client.login(username="staff", password="pass12345")
         resp = self.client.post(self.url, self.valid, follow=True)
         self.assertContains(resp, "Added Sour Worms.")

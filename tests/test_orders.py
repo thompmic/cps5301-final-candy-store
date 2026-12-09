@@ -93,7 +93,7 @@ def test_a_customer_can_view_their_order_details(client, customer):
     assert order.number in response.text
     assert "Keanu Reeves" in response.text
     assert "1000 Morris Ave" in response.text
-    # I check the whole city line so a missing state fails the test (#38).
+    # I check the whole city line so a missing state fails the test.
     assert "Union, NJ 07083" in response.text
     assert "3 x Test Gummy Worms" in response.text
     assert "$5.00" in response.text

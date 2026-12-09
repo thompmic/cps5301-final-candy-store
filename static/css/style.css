@@ -91,7 +91,7 @@ a {
 }
 
 /* I gave the small buttons white text because the global link color made
-   the staff Edit button green on green (#38). */
+   the staff Edit button green on green. */
 .btn-small {
   background: var(--accent);
   color: #fff;
@@ -379,7 +379,7 @@ a {
 }
 
 /* I left radio buttons out of the full-width rule so the checkout's
-   Card / Gift card choice keeps normal radio buttons (#38). */
+   Card / Gift card choice keeps normal radio buttons. */
 .form input:not([type="checkbox"]):not([type="radio"]),
 .form select,
 .form textarea {

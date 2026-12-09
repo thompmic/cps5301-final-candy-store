@@ -76,7 +76,7 @@ class EditCandyTests(TestCase):
         self.assertContains(catalog, "Test Taffy Deluxe")
 
     def test_staff_see_a_message_after_saving(self):
-        # I check the candy page shows a message so staff know the edit saved (#38).
+        # I check the candy page shows a message so staff know the edit saved.
         self.login_staff()
         resp = self.client.post(self.url, self.changes, follow=True)
         self.assertContains(resp, "Saved changes to Test Taffy Deluxe.")

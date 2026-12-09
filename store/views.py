@@ -35,7 +35,7 @@ def candy_add(request):
         form = CandyForm(request.POST)
         if form.is_valid():
             candy = form.save()
-            # I added a message so staff can see the new candy was saved (#38).
+            # I added a message so staff can see the new candy was saved.
             messages.success(request, f"Added {candy.name}.")
             return redirect("store:home")
     else:
@@ -53,7 +53,7 @@ def candy_edit(request, pk):
         form = CandyForm(request.POST, instance=candy)
         if form.is_valid():
             form.save()
-            # Same idea for edits, so staff know the change went through (#38).
+            # Same idea for edits, so staff know the change went through.
             messages.success(request, f"Saved changes to {candy.name}.")
             return redirect("store:candy_detail", pk=candy.pk)
     else:

@@ -2,8 +2,8 @@
 
 Kean University, CPS-5301 Advanced Software Engineering, Fall 2026.
 
-> **Work in progress.** This is a snapshot of the team's `main` branch from
-> December 3, 2026. The final presentation is December 15.
+> **Finished.** This is the team's final `main` branch, presented on
+> December 15, 2026.
 
 ## What this project is
 
@@ -21,13 +21,12 @@ manage the inventory.
   (`feature/<user>-<issue>`), one merge request, reviewed and approved by a
   teammate before merging.
 - **CI on every push:** `ruff format --check`, `manage.py check`,
-  `makemigrations --check`, and the full `pytest` suite (about 200 tests).
+  `makemigrations --check`, and the full `pytest` suite (264 tests at the end).
 - **Design patterns where they solve a real problem:**
   - **Decorator** for cart pricing: a `BundleDeal` wraps a line price and
     takes off one unit for every three bundle candies.
   - **Strategy** for payment methods at checkout.
-  - **Observer** (planned for Sprint 2) for notifying customers when an
-    order's status changes.
+  - **Observer** for notifying customers when an order's status changes.
 
 ## My part
 
@@ -44,13 +43,18 @@ manage the inventory.
   - `place_order` in `orders/services.py`, which turns the cart into an order
     in one transaction, keeps the prices paid, reduces stock, empties the cart,
     and refuses an empty cart or a quantity that's out of stock.
+- **Polish from a full test of the store** before the feature freeze:
+  readable staff buttons, the state in the order's shipping address, styled
+  checkout and inventory pages, and success messages after adding or editing
+  a candy.
 - **Fixed a login redirect bug** so that signing in from "Add to cart" goes
   back to the candy page instead of an error page.
 - **Scrum Master:**
   - set up the milestones and the wiki;
   - wrote team guides and the demo script;
   - checked that issues and merge requests followed the rules;
-  - reviewed teammates' merge requests with line comments.
+  - reviewed teammates' merge requests with line comments;
+  - built the final presentation and a full store test guide.
 
 ## What I learned
 

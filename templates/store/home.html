@@ -1,10 +1,14 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block content %}
 <h1>Our candies</h1>
 <div class="candy-grid grid">
   {% for candy in candies %}
-    <article class="card">
+    <article class="card candy-card">
+      <figure class="candy-art-frame">
+        <img class="candy-art" src="{% static candy.illustration %}" alt="Illustration of {{ candy.name }}" width="240" height="160" loading="lazy">
+      </figure>
       <div class="card-heading">
         <h2><a href="{% url 'store:candy_detail' candy.pk %}">{{ candy.name }}</a></h2>
         {% if candy.bundle_eligible %}

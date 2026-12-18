@@ -6,7 +6,7 @@ from django.contrib.auth import get_user_model
 from django.db import IntegrityError
 from django.db.models import ProtectedError
 
-from orders.models import Order, OrderItem
+from orders.models import Order, OrderItem, OrderStatusHistory
 from store.models import Candy
 
 pytestmark = pytest.mark.django_db
@@ -37,6 +37,65 @@ def test_a_new_order_is_created(customer):
 
     assert order.status == Order.Status.CREATED
     assert order.get_status_display() == "Created"
+
+
+@pytest.mark.parametrize(
+    ("current_status", "next_status"),
+    [
+        (Order.Status.CREATED, Order.Status.SHIPPED),
+        (Order.Status.SHIPPED, Order.Status.DELIVERED),
+    ],
+)
+def test_advancing_an_order_moves_it_to_the_next_status(
+    customer, current_status, next_status
+):
+    order = make_order(customer, status=current_status)
+
+    order.advance()
+
+    assert order.status == next_status
+    order.refresh_from_db()
+    assert order.status == next_status
+    assert list(order.status_history.values_list("status", flat=True)) == [
+        current_status,
+        next_status,
+    ]
+
+
+def test_a_delivered_order_cannot_be_advanced(customer):
+    order = make_order(customer, status=Order.Status.DELIVERED)
+
+    with pytest.raises(ValueError, match="Cannot advance an order"):
+        order.advance()
+
+    order.refresh_from_db()
+    assert order.status == Order.Status.DELIVERED
+
+
+def test_a_new_order_gets_an_initial_status_history_entry(customer):
+    order = make_order(customer)
+
+    history = list(order.status_history.all())
+
+    assert len(history) == 1
+    assert isinstance(history[0], OrderStatusHistory)
+    assert history[0].status == Order.Status.CREATED
+    assert history[0].get_status_display() == "Created"
+
+
+def test_advancing_an_order_records_history_without_logging_unrelated_saves(customer):
+    order = make_order(customer)
+    order.advance()
+
+    assert list(order.status_history.values_list("status", flat=True)) == [
+        Order.Status.CREATED,
+        Order.Status.SHIPPED,
+    ]
+
+    order.shipping_city = "New York"
+    order.save(update_fields=["shipping_city"])
+
+    assert order.status_history.count() == 2
 
 
 def test_an_order_number_looks_like_kc_and_eight_characters(customer):
